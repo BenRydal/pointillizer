@@ -1,7 +1,5 @@
 # Pointillizer
 
-Hi there! This is a repository for Mondrian Transcription Software, an open-source tool to transcribe fine-grained movement data from video by efficiently tracing the movement of people or things over floor plan representations to generate text files of positioning data — essentially, a transcript of movement.
-
 Hi there! This is a repository for the Pointillizer, an open-source tool to apply a technique in the visual arts known as pointillism in interactive and playful ways to visualize and experience images and video.
 
 Pointillizer features:
