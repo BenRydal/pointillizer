@@ -1,0 +1,189 @@
+<script lang="ts">
+    import P5, { type Sketch } from "p5-svelte";
+    import type p5 from "p5";
+    import { onMount } from "svelte";
+    import { drawingConfig } from "../stores/drawingConfig";
+    import { drawingState } from "../stores/drawingState";
+    import { setupVideo } from "./features/video";
+    import VideoControls from "../components/video/VideoControls.svelte";
+
+    let containerDiv: HTMLDivElement;
+    let width = 800;
+    let height = 400;
+    let videoElement: p5.Element | null = null;
+    let p5Instance: p5;
+    let lastVideoTime = 0;
+
+    $: videoHtmlElement = videoElement ? (videoElement as any).elt : null;
+
+    onMount(() => {
+        const updateDimensions = () => {
+            height = window.innerHeight - 64;
+            width = containerDiv.clientWidth;
+            if (p5Instance) {
+                p5Instance.resizeCanvas(width, height);
+            }
+        };
+
+        window.addEventListener("resize", updateDimensions);
+        updateDimensions();
+        return () => window.removeEventListener("resize", updateDimensions);
+    });
+
+    const sketch: Sketch = (p5: p5) => {
+        p5Instance = p5;
+
+        p5.setup = () => {
+            const canvas = p5.createCanvas(width, height);
+            canvas.parent(containerDiv);
+            p5.imageMode(p5.CENTER);
+            p5.noStroke();
+            p5.background(255);
+        };
+
+        p5.draw = () => {
+            if (videoElement) {
+                const currentImage = videoElement.get(); // Capture the frame
+                currentImage.loadPixels();
+                if ($drawingConfig.isVideoPointillize) pointillize(currentImage);
+                else {
+                    const { scaledWidth, scaledHeight } = getScaledImgDimensions(currentImage);
+                    p5.image(currentImage, p5Instance.width / 2, p5Instance.height / 2, scaledWidth, scaledHeight);
+                }
+            } else if ($drawingState.imageElement) {
+                const currentImage = $drawingState.imageElement;
+                pointillize(currentImage);
+            }
+        };
+
+        const pointillize = (currentImage) => {
+            for (let i = 0; i < $drawingConfig.animationSpeed; i++) {
+                drawPoint(currentImage);
+            }
+        };
+
+        const drawPoint = (currentImage) => {
+            const { scaledWidth, scaledHeight } = getScaledImgDimensions(currentImage);
+            const pixelXPos = Math.floor(p5Instance.random(currentImage.width));
+            const pixelYPos = Math.floor(p5Instance.random(currentImage.height));
+            const pixelColor = currentImage.get(pixelXPos, pixelYPos);
+            p5Instance.fill(pixelColor);
+            // Map image pixel position to size of screen
+            const xPos = p5Instance.map(pixelXPos, 0, currentImage.width, p5Instance.width / 2 - scaledWidth / 2, p5Instance.width / 2 + scaledWidth / 2);
+            const yPos = p5Instance.map(pixelYPos, 0, currentImage.height, p5Instance.height / 2 - scaledHeight / 2, p5Instance.height / 2 + scaledHeight / 2);
+            p5Instance.circle(xPos, yPos, $drawingConfig.dotSize);
+        };
+    };
+
+    export function getScaledImgDimensions(img: p5.Image) {
+        let scaledWidth, scaledHeight;
+        let imgAspectRatio = img.width / img.height; // Calculate the image's aspect ratio
+        let screenAspectRatio = p5Instance.width / p5Instance.height; // Calculate the screen's aspect ratio
+        if (imgAspectRatio > screenAspectRatio) {
+            // If image is wider in aspect ratio than the screen
+            scaledWidth = p5Instance.width;
+            scaledHeight = p5Instance.width / imgAspectRatio;
+        } else {
+            // If image is taller in aspect ratio than the screen
+            scaledWidth = p5Instance.height * imgAspectRatio;
+            scaledHeight = p5Instance.height;
+        }
+        return { scaledWidth, scaledHeight };
+    }
+
+    export function handleVideoPointillizeButton() {
+        drawingConfig.update((config) => ({
+            ...config,
+            isVideoPointillize: !config.isVideoPointillize,
+        }));
+        p5Instance.background(255);
+    }
+
+    export function resolveImage() {
+        const currentImage = videoElement?.get() || $drawingState.imageElement;
+        if (!currentImage) return;
+
+        currentImage.loadPixels(); // TODO: is this needed?
+        const { scaledWidth, scaledHeight } = getScaledImgDimensions(currentImage);
+        p5Instance.image(currentImage, p5Instance.width / 2, p5Instance.height / 2, scaledWidth, scaledHeight);
+    }
+
+    export function resetAnimation() {
+        p5Instance.background(255);
+    }
+
+    export function updateLoop() {
+        if (p5Instance.isLooping()) {
+            p5Instance.noLoop();
+        } else {
+            p5Instance.loop();
+        }
+    }
+
+    export function setVideo(video: HTMLVideoElement) {
+        lastVideoTime = 0;
+
+        drawingState.update((state) => ({
+            ...state,
+            videoTime: 0,
+        }));
+
+        if (videoElement) {
+            try {
+                const videoElt = (videoElement as any).elt;
+                if (videoElt) {
+                    videoElt.pause();
+                    videoElt.currentTime = 0;
+                }
+                (videoElement as any).remove();
+            } catch (e) {
+                console.warn("Error cleaning up previous video:", e);
+            }
+        }
+
+        video.loop = false;
+
+        const { setVideo: setupP5Video } = setupVideo(p5Instance);
+        videoElement = setupP5Video(video);
+
+        if (videoElement) {
+            (videoElement as any).elt.loop = false;
+
+            if (p5Instance) {
+                p5Instance.redraw();
+                clearDrawing();
+            }
+        }
+    }
+
+    export function setImage(imagePath: string) {
+        p5Instance.loadImage(
+            imagePath,
+            (p5Img: p5.Image) => {
+                drawingState.update((state) => ({
+                    ...state,
+                    imageElement: p5Img,
+                }));
+            },
+            (e) => {
+                alert("Error loading image file. Please make sure it is correctly formatted as a PNG or JPG image file.");
+                console.log(e);
+            }
+        );
+    }
+
+    export function clearDrawing() {
+        if (videoHtmlElement) {
+            videoHtmlElement.currentTime = 0;
+            videoHtmlElement.pause();
+        }
+    }
+</script>
+
+<div bind:this={containerDiv} class="relative w-full h-[calc(100vh-64px)]" role="application" aria-label="Drawing Canvas">
+    <P5 {sketch} />
+
+    {#if videoHtmlElement}
+        <VideoControls videoElement={videoHtmlElement} />
+    {/if}
+</div>

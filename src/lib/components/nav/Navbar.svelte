@@ -1,0 +1,143 @@
+<script lang="ts">
+    import IconHelp from "~icons/material-symbols/help-outline";
+    import IconSliders from "~icons/material-symbols/settings";
+    import IconUpload from "~icons/material-symbols/upload";
+    import IconDatabase from "~icons/material-symbols/database";
+    import { onMount } from "svelte";
+    import { drawingConfig } from "$lib/stores/drawingConfig";
+
+    export let onImageUpload: (event: Event) => void;
+    export let onVideoUpload: (event: Event) => void;
+    export let onSelectExample: (option: string) => void;
+    export let onPointillize: () => void;
+    export let onResolve: () => void;
+    export let onReset: () => void;
+    export let onPause: () => void;
+
+    onMount(() => {
+        openHelpModal();
+    });
+
+    function handleFileUpload(event: Event) {
+        const file = (event.target as HTMLInputElement).files?.[0];
+        if (!file) return;
+
+        if (file.type.startsWith("video/")) {
+            onVideoUpload(event);
+        } else if (file.type.startsWith("image/")) {
+            onImageUpload(event);
+        } else {
+            alert("Please upload a video or image file");
+        }
+
+        (event.target as HTMLInputElement).value = "";
+    }
+
+    function openHelpModal() {
+        const modal = document.getElementById("help_modal");
+        if (modal instanceof HTMLDialogElement) {
+            modal.showModal();
+        }
+    }
+</script>
+
+<div class="navbar bg-base-100 h-16">
+    <div class="flex-1">
+        <a class="btn btn-ghost text-xl" href="https://interactiongeography.org">Pointillizer</a>
+    </div>
+    <div class="flex justify-end items-center gap-2">
+        <!-- Help -->
+        <button class="btn btn-ghost" on:click={openHelpModal}>
+            <IconHelp class="w-5 h-5" />
+        </button>
+
+        <!-- Interactions Dropdown -->
+        <div class="dropdown dropdown-end">
+            <div tabindex="0" role="button" class="btn btn-ghost flex gap-2">
+                <IconSliders class="w-5 h-5" />
+                Interactions
+            </div>
+            <ul tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-[1] w-80 p-4 shadow mt-4">
+                <!-- Buttons Section -->
+                <li class="flex gap-2 pb-2 border-b border-gray-300">
+                    <button
+                        class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200"
+                        on:click={(e) => {
+                            onPause();
+                            e.currentTarget.textContent = e.currentTarget.textContent === "Pause" ? "Resume" : "Pause";
+                        }}
+                    >
+                        Pause
+                    </button>
+                    <button class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200" on:click={onResolve}> Resolve </button>
+                    <button class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200" on:click={onReset}> Reset </button>
+                </li>
+
+                <!-- Animation Speed Slider -->
+                <li>
+                    <label class="label cursor-pointer flex-col items-start gap-2 w-full">
+                        <span class="label-text w-full">Animation Speed: {$drawingConfig.animationSpeed} x</span>
+                        <input type="range" min="1" max="100" step="1" bind:value={$drawingConfig.animationSpeed} class="range range-sm w-full" on:input={(e) => drawingConfig.update((c) => ({ ...c, animationSpeed: parseInt(e.currentTarget.value) }))} />
+                    </label>
+                </li>
+
+                <!-- Dot Size Slider -->
+                <li>
+                    <label class="label cursor-pointer flex-col items-start gap-2 w-full">
+                        <span class="label-text w-full">Dot Size: {$drawingConfig.dotSize} px</span>
+                        <input type="range" min="1" max="50" step="1" bind:value={$drawingConfig.dotSize} class="range range-sm w-full" on:input={(e) => drawingConfig.update((c) => ({ ...c, dotSize: parseInt(e.currentTarget.value) }))} />
+                    </label>
+                </li>
+            </ul>
+        </div>
+
+        <!-- File Upload -->
+        <label class="btn btn-ghost gap-2">
+            <IconUpload class="w-5 h-5" />
+            Upload File
+            <input type="file" class="hidden" accept="video/*,image/*" on:change={handleFileUpload} />
+        </label>
+
+        <!-- Example Data Dropdown -->
+        <div class="dropdown dropdown-end">
+            <div tabindex="0" role="button" class="btn btn-ghost flex gap-2">
+                <IconDatabase class="w-5 h-5" />
+                Select Example Data
+            </div>
+            <ul tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-[1] w-80 p-4 shadow mt-4">
+                <!-- Example Data Options -->
+                <li class="mb-2">
+                    <button class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200" on:click={() => onSelectExample("example-1")}> Kindergarten Activity </button>
+                </li>
+                <li class="mb-2">
+                    <button class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200" on:click={() => onSelectExample("example-2")}> Museum Gallery </button>
+                </li>
+                <li class="mb-2">
+                    <button class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200" on:click={() => onSelectExample("example-1")}> Other </button>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<dialog id="help_modal" class="modal">
+    <div class="modal-box w-11/12 max-w-3xl">
+        <h3 class="font-bold text-2xl mb-4 text-center">Pointillizer</h3>
+        <p class="py-2">Welcome to the Pointillizer! This tool is designed to help you apply a technique known as pointillism in interactive and playful ways to visualize and experience images and video.</p>
+        <p class="py-2">Here's how it works: First, <strong>load</strong> an image, video, or one of the example datasets. Then use different interaction techniques to animate the data by adjusting <strong>animation speed or dot size</strong>. You can <strong>pause/resume</strong> the animation, <strong>reset</strong> the animation, or <strong>resolve</strong> the image to see the original image or video frame.</p>
+        <p class="py-2 text-center">
+            <a href="https://youtu.be/mgbNzikyucQ" class="text-blue-500 underline" target="_blank" rel="noopener noreferrer"> Please also watch this demonstration video </a>
+        </p>
+        <p class="text-sm text-gray-500 mt-4 italic">The Pointillizer is an open-source project built with Svelte, JavaScript and p5.js licensed under the GNU General Public License Version 2.0. It is developed by Ben Rydal Shapiro, Edwin Zhao and contributors with support from the National Science Foundation #1623690 and #2100784. Special thanks to Dan Shiffman and the p5.js community, who inspired this work</p>
+
+        <div class="modal-action">
+            <a href="https://forms.gle/jfV6zntsvua4k3XdA" target="_blank" class="btn bg-gray-300 text-black">Feedback</a>
+            <form method="dialog">
+                <button class="btn">Close</button>
+            </form>
+        </div>
+    </div>
+    <form method="dialog" class="modal-backdrop">
+        <button>close</button>
+    </form>
+</dialog>
