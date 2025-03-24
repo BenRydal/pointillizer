@@ -60,6 +60,7 @@
             } else if ($drawingConfig.imageElement) {
                 const currentImage = $drawingConfig.imageElement;
                 pointillize(currentImage);
+                tempControlClearScreen = false;
             }
         };
 
@@ -178,9 +179,8 @@
                     videoElt.pause();
                     videoElt.currentTime = 0;
                 }
-                console.log(videoElement);
                 (videoElement as any).remove();
-                console.log(videoElement);
+                videoElement = null; // Nullify after removal
             } catch (e) {
                 console.warn("Error cleaning up previous video:", e);
             }
