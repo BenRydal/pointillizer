@@ -43,9 +43,12 @@
 
         p5.draw = () => {
             if (videoElement) {
+                // const { updateVideoTime, checkVideoEnd } = setupVideo(p5);
+                // lastVideoTime = updateVideoTime(videoElement, lastVideoTime);
+                // checkVideoEnd(videoElement);
                 const currentImage = videoElement.get(); // Capture the frame
                 currentImage.loadPixels();
-                if ($drawingConfig.isVideoPointillize) pointillize(currentImage);
+                if (!$drawingConfig.isVideoPointillize) pointillize(currentImage);
                 else {
                     const { scaledWidth, scaledHeight } = getScaledImgDimensions(currentImage);
                     p5.image(currentImage, p5Instance.width / 2, p5Instance.height / 2, scaledWidth, scaledHeight);

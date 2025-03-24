@@ -10,7 +10,7 @@ interface DrawingConfig {
 
 const defaultConfig: DrawingConfig = {
     isResolve: false,
-    videoIsPlaying: true,
+    videoIsPlaying: false,
     isVideoPointillize: false,
     animationSpeed: 5,
     dotSize: 10,

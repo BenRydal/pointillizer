@@ -1,7 +1,12 @@
 <script lang="ts">
     import { onMount, afterUpdate } from "svelte";
+    import IconPlay from "~icons/material-symbols/play-arrow";
+    import IconPause from "~icons/material-symbols/pause";
+    import { drawingConfig } from "$lib/stores/drawingConfig";
 
-    export let videoElement: HTMLVideoElement;
+    export let videoElement: HTMLVideoElement | undefined;
+    export let onPointillize: () => void;
+    export let onVideoPlay: () => void;
 
     let progress = 0;
     let duration = 0;
@@ -82,11 +87,29 @@
 </script>
 
 <div class="video-controls p-2 rounded-b-lg">
-    <div class="w-full flex items-center">
+    <div class="w-full flex items-center gap-2">
+        <div class="flex items-center gap-2 mr-4">
+            <!-- Play/Pause Button -->
+            <button on:click={onVideoPlay} class="bg-gray-800 hover:bg-gray-600 text-white p-1 rounded-md flex items-center justify-center w-8 h-8 shadow-md">
+                {#if $drawingConfig.videoIsPlaying}
+                    <IconPause class="w-5 h-5" />
+                {:else}
+                    <IconPlay class="w-5 h-5" />
+                {/if}
+            </button>
+            <!-- Pointillize Button -->
+            <button on:click={() => drawingConfig.update((config) => ({ ...config, isVideoPointillize: !config.isVideoPointillize }))} class="bg-gray-800 hover:bg-gray-600 text-white px-2 py-1 rounded-md flex items-center justify-center shadow-md text-sm">
+                {#if $drawingConfig.isVideoPointillize}
+                    Pointillize
+                {:else}
+                    Resolve
+                {/if}
+            </button>
+        </div>
         <progress bind:this={progressBarElement} class="progress progress-secondary flex-1 cursor-pointer" value={progress} max="100" on:mousedown={() => (isDraggingProgress = true)} on:mousemove={handleProgressBarDrag} on:mouseup={() => (isDraggingProgress = false)} on:mouseleave={() => (isDraggingProgress = false)} on:click={handleProgressBarClick} />
     </div>
 
-    <div class="flex justify-between items-center mt-1 text-sm">
+    <div class="flex justify-between items-center mt-1 text-lg text-gray-800">
         <span>{formatTime(currentTime)}</span>
         <span>{formatTime(duration)}</span>
     </div>
@@ -98,7 +121,8 @@
         bottom: 0;
         left: 0;
         z-index: 10;
-        width: 1000;
+        transform: translateX(50%);
+        width: 50%;
     }
 
     progress:focus {

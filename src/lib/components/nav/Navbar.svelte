@@ -9,7 +9,6 @@
     export let onImageUpload: (event: Event) => void;
     export let onVideoUpload: (event: Event) => void;
     export let onSelectExample: (option: string) => void;
-    export let onPointillize: () => void;
     export let onResolve: () => void;
     export let onReset: () => void;
     export let onPause: () => void;
