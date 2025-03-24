@@ -122,19 +122,8 @@
             videoTime: 0,
         }));
 
-        if (videoElement) {
-            try {
-                const videoElt = (videoElement as any).elt;
-                if (videoElt) {
-                    videoElt.pause();
-                    videoElt.currentTime = 0;
-                }
-                (videoElement as any).remove();
-            } catch (e) {
-                console.warn("Error cleaning up previous video:", e);
-            }
-        }
-
+        removeCurImage();
+        removeCurVideo();
         video.loop = false;
 
         const { setVideo: setupP5Video } = setupVideo(p5Instance);
@@ -145,12 +134,14 @@
 
             if (p5Instance) {
                 p5Instance.redraw();
-                clearDrawing();
+                resetVideo();
             }
         }
     }
 
     export function setImage(imagePath: string) {
+        removeCurVideo();
+        console.log("Loading image from path:", imagePath);
         p5Instance.loadImage(
             imagePath,
             (p5Img: p5.Image) => {
@@ -166,10 +157,37 @@
         );
     }
 
-    export function clearDrawing() {
+    export function resetVideo() {
         if (videoHtmlElement) {
             videoHtmlElement.currentTime = 0;
             videoHtmlElement.pause();
+        }
+    }
+
+    export function removeCurVideo() {
+        if (videoElement) {
+            console.log("Cleaning up previous video element");
+            try {
+                const videoElt = (videoElement as any).elt;
+                if (videoElt) {
+                    videoElt.pause();
+                    videoElt.currentTime = 0;
+                }
+                console.log(videoElement);
+                (videoElement as any).remove();
+                console.log(videoElement);
+            } catch (e) {
+                console.warn("Error cleaning up previous video:", e);
+            }
+        }
+    }
+
+    export function removeCurImage() {
+        if ($drawingConfig.imageElement) {
+            drawingConfig.update((state) => ({
+                ...state,
+                imageElement: null,
+            }));
         }
     }
 </script>
