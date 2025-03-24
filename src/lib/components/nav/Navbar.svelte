@@ -124,9 +124,9 @@
         <h3 class="font-bold text-2xl mb-4 text-center">Pointillizer</h3>
         <p class="py-2">Welcome to the Pointillizer! This tool is designed to help you apply a technique known as pointillism in interactive and playful ways to visualize and experience images and video.</p>
         <p class="py-2">Here's how it works: First, <strong>load</strong> an image, video, or one of the example datasets. Then use different interaction techniques to animate the data by adjusting <strong>animation speed or dot size</strong>. You can <strong>pause/resume</strong> the animation, <strong>reset</strong> the animation, or <strong>resolve</strong> the image to see the original image or video frame.</p>
-        <!-- <p class="py-2 text-center">
-            <a href="https://youtu.be/mgbNzikyucQ" class="text-blue-500 underline" target="_blank" rel="noopener noreferrer"> Please also watch this demonstration video </a>
-        </p> -->
+        <p class="py-2 text-center">
+            <a href="https://youtu.be/whyit6baEzk" class="text-blue-500 underline" target="_blank" rel="noopener noreferrer"> Please also watch this demonstration video </a>
+        </p>
         <p class="text-sm text-gray-500 mt-4 italic">The Pointillizer is an open-source project built with Svelte, JavaScript and p5.js licensed under the GNU General Public License Version 2.0. It is developed by Ben Rydal Shapiro, Edwin Zhao and contributors with support from the National Science Foundation #1623690 and #2100784. Special thanks to Dan Shiffman and the p5.js community, who inspired this work</p>
 
         <div class="modal-action">
