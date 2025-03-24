@@ -1,8 +1,6 @@
 <script lang="ts">
     import P5Wrapper from "../lib/p5/P5Wrapper.svelte";
     import Navbar from "$lib/components/nav/Navbar.svelte";
-    import type { p5 } from "p5-svelte";
-
     let p5Component: P5Wrapper;
 
     // NOTE: currently assumes all example files are PNG images
@@ -54,10 +52,6 @@
         }
     }
 
-    function handleVideoPointillizeButton() {
-        p5Component.handleVideoPointillizeButton();
-    }
-
     function handleResolveButton() {
         p5Component.resolveImage();
     }
@@ -71,5 +65,5 @@
     }
 </script>
 
-<Navbar onSelectExample={handleExampleDropDown} onImageUpload={handleImageUpload} onVideoUpload={handleVideoUpload} onPointillize={handleVideoPointillizeButton} onResolve={handleResolveButton} onReset={handleResetButton} onPause={handlePauseButton} />
+<Navbar onSelectExample={handleExampleDropDown} onImageUpload={handleImageUpload} onVideoUpload={handleVideoUpload} onResolve={handleResolveButton} onReset={handleResetButton} onPause={handlePauseButton} />
 <P5Wrapper bind:this={p5Component} />

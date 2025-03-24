@@ -3,7 +3,6 @@
     import type p5 from "p5";
     import { onMount } from "svelte";
     import { drawingConfig } from "../stores/drawingConfig";
-    import { drawingState } from "../stores/drawingState";
     import { setupVideo } from "./features/video";
     import VideoControls from "../components/video/VideoControls.svelte";
 
@@ -43,15 +42,18 @@
 
         p5.draw = () => {
             if (videoElement) {
+                // const { updateVideoTime, checkVideoEnd } = setupVideo(p5);
+                // lastVideoTime = updateVideoTime(videoElement, lastVideoTime);
+                // checkVideoEnd(videoElement);
                 const currentImage = videoElement.get(); // Capture the frame
                 currentImage.loadPixels();
-                if ($drawingConfig.isVideoPointillize) pointillize(currentImage);
+                if (!$drawingConfig.isVideoPointillize) pointillize(currentImage);
                 else {
                     const { scaledWidth, scaledHeight } = getScaledImgDimensions(currentImage);
                     p5.image(currentImage, p5Instance.width / 2, p5Instance.height / 2, scaledWidth, scaledHeight);
                 }
-            } else if ($drawingState.imageElement) {
-                const currentImage = $drawingState.imageElement;
+            } else if ($drawingConfig.imageElement) {
+                const currentImage = $drawingConfig.imageElement;
                 pointillize(currentImage);
             }
         };
@@ -91,16 +93,8 @@
         return { scaledWidth, scaledHeight };
     }
 
-    export function handleVideoPointillizeButton() {
-        drawingConfig.update((config) => ({
-            ...config,
-            isVideoPointillize: !config.isVideoPointillize,
-        }));
-        p5Instance.background(255);
-    }
-
     export function resolveImage() {
-        const currentImage = videoElement?.get() || $drawingState.imageElement;
+        const currentImage = videoElement?.get() || $drawingConfig.imageElement;
         if (!currentImage) return;
 
         currentImage.loadPixels(); // TODO: is this needed?
@@ -123,24 +117,13 @@
     export function setVideo(video: HTMLVideoElement) {
         lastVideoTime = 0;
 
-        drawingState.update((state) => ({
+        drawingConfig.update((state) => ({
             ...state,
             videoTime: 0,
         }));
 
-        if (videoElement) {
-            try {
-                const videoElt = (videoElement as any).elt;
-                if (videoElt) {
-                    videoElt.pause();
-                    videoElt.currentTime = 0;
-                }
-                (videoElement as any).remove();
-            } catch (e) {
-                console.warn("Error cleaning up previous video:", e);
-            }
-        }
-
+        removeCurImage();
+        removeCurVideo();
         video.loop = false;
 
         const { setVideo: setupP5Video } = setupVideo(p5Instance);
@@ -151,16 +134,18 @@
 
             if (p5Instance) {
                 p5Instance.redraw();
-                clearDrawing();
+                resetVideo();
             }
         }
     }
 
     export function setImage(imagePath: string) {
+        removeCurVideo();
+        console.log("Loading image from path:", imagePath);
         p5Instance.loadImage(
             imagePath,
             (p5Img: p5.Image) => {
-                drawingState.update((state) => ({
+                drawingConfig.update((state) => ({
                     ...state,
                     imageElement: p5Img,
                 }));
@@ -172,10 +157,37 @@
         );
     }
 
-    export function clearDrawing() {
+    export function resetVideo() {
         if (videoHtmlElement) {
             videoHtmlElement.currentTime = 0;
             videoHtmlElement.pause();
+        }
+    }
+
+    export function removeCurVideo() {
+        if (videoElement) {
+            console.log("Cleaning up previous video element");
+            try {
+                const videoElt = (videoElement as any).elt;
+                if (videoElt) {
+                    videoElt.pause();
+                    videoElt.currentTime = 0;
+                }
+                console.log(videoElement);
+                (videoElement as any).remove();
+                console.log(videoElement);
+            } catch (e) {
+                console.warn("Error cleaning up previous video:", e);
+            }
+        }
+    }
+
+    export function removeCurImage() {
+        if ($drawingConfig.imageElement) {
+            drawingConfig.update((state) => ({
+                ...state,
+                imageElement: null,
+            }));
         }
     }
 </script>
