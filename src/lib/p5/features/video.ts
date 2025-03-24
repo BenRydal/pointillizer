@@ -1,6 +1,4 @@
 import type p5 from "p5";
-import { drawingState } from "../../stores/drawingState";
-import { get } from "svelte/store";
 import { drawingConfig } from "../../stores/drawingConfig";
 
 export function setupVideo(p5: p5) {
@@ -14,8 +12,8 @@ export function setupVideo(p5: p5) {
 
         // Make sure metadata is loaded to get duration correctly
         videoElt.addEventListener("loadedmetadata", () => {
-            // Reset the video time in drawingState to ensure timeline updates
-            drawingState.update((state) => ({
+            // Reset the video time to ensure timeline updates
+            drawingConfig.update((state) => ({
                 ...state,
                 videoTime: 0,
             }));
@@ -51,16 +49,16 @@ export function setupVideo(p5: p5) {
 
         p5Vid.hide();
 
-        p5Vid.elt.onplay = () => drawingState.update((state) => ({ ...state, isVideoPlaying: true }));
+        p5Vid.elt.onplay = () => drawingConfig.update((state) => ({ ...state, isVideoPlaying: true }));
 
         p5Vid.elt.onpause = () =>
-            drawingState.update((state) => ({
+            drawingConfig.update((state) => ({
                 ...state,
                 isVideoPlaying: false,
             }));
 
         p5Vid.elt.onended = () =>
-            drawingState.update((state) => ({
+            drawingConfig.update((state) => ({
                 ...state,
                 isVideoPlaying: false,
             }));
@@ -72,21 +70,11 @@ export function setupVideo(p5: p5) {
         if (videoElement) {
             const currentTime = (videoElement as any).elt.currentTime;
             if (currentTime !== lastVideoTime) {
-                drawingState.update((state) => ({ ...state, videoTime: currentTime }));
+                drawingConfig.update((state) => ({ ...state, videoTime: currentTime }));
                 return currentTime;
             }
         }
         return lastVideoTime;
-    };
-
-    const drawVideo = (p5: p5, videoElement: p5.Element) => {
-        const config = get(drawingConfig);
-        const splitX = (p5.width * config.splitPosition) / 100;
-        const aspectRatio = videoElement.elt.videoWidth / videoElement.elt.videoHeight;
-        const displayHeight = Math.min(p5.height, splitX / aspectRatio);
-        const yOffset = (p5.height - displayHeight) / 2;
-
-        p5.image(videoElement, 0, yOffset, splitX, displayHeight);
     };
 
     const checkVideoEnd = (videoElement: p5.Element) => {
@@ -96,7 +84,7 @@ export function setupVideo(p5: p5) {
                 video.pause();
                 video.currentTime = video.duration;
 
-                drawingState.update((state) => ({
+                drawingConfig.update((state) => ({
                     ...state,
                     isVideoPlaying: false,
                 }));
@@ -107,7 +95,6 @@ export function setupVideo(p5: p5) {
     return {
         setVideo,
         updateVideoTime,
-        drawVideo,
         checkVideoEnd,
     };
 }

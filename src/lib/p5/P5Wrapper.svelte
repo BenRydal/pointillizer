@@ -3,7 +3,6 @@
     import type p5 from "p5";
     import { onMount } from "svelte";
     import { drawingConfig } from "../stores/drawingConfig";
-    import { drawingState } from "../stores/drawingState";
     import { setupVideo } from "./features/video";
     import VideoControls from "../components/video/VideoControls.svelte";
 
@@ -53,8 +52,8 @@
                     const { scaledWidth, scaledHeight } = getScaledImgDimensions(currentImage);
                     p5.image(currentImage, p5Instance.width / 2, p5Instance.height / 2, scaledWidth, scaledHeight);
                 }
-            } else if ($drawingState.imageElement) {
-                const currentImage = $drawingState.imageElement;
+            } else if ($drawingConfig.imageElement) {
+                const currentImage = $drawingConfig.imageElement;
                 pointillize(currentImage);
             }
         };
@@ -94,16 +93,8 @@
         return { scaledWidth, scaledHeight };
     }
 
-    export function handleVideoPointillizeButton() {
-        drawingConfig.update((config) => ({
-            ...config,
-            isVideoPointillize: !config.isVideoPointillize,
-        }));
-        p5Instance.background(255);
-    }
-
     export function resolveImage() {
-        const currentImage = videoElement?.get() || $drawingState.imageElement;
+        const currentImage = videoElement?.get() || $drawingConfig.imageElement;
         if (!currentImage) return;
 
         currentImage.loadPixels(); // TODO: is this needed?
@@ -126,7 +117,7 @@
     export function setVideo(video: HTMLVideoElement) {
         lastVideoTime = 0;
 
-        drawingState.update((state) => ({
+        drawingConfig.update((state) => ({
             ...state,
             videoTime: 0,
         }));
@@ -163,7 +154,7 @@
         p5Instance.loadImage(
             imagePath,
             (p5Img: p5.Image) => {
-                drawingState.update((state) => ({
+                drawingConfig.update((state) => ({
                     ...state,
                     imageElement: p5Img,
                 }));
