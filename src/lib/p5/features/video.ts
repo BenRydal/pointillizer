@@ -66,35 +66,7 @@ export function setupVideo(p5: p5) {
         return p5Vid;
     };
 
-    const updateVideoTime = (videoElement: p5.Element, lastVideoTime: number) => {
-        if (videoElement) {
-            const currentTime = (videoElement as any).elt.currentTime;
-            if (currentTime !== lastVideoTime) {
-                drawingConfig.update((state) => ({ ...state, videoTime: currentTime }));
-                return currentTime;
-            }
-        }
-        return lastVideoTime;
-    };
-
-    const checkVideoEnd = (videoElement: p5.Element) => {
-        if (videoElement && (videoElement as any).elt) {
-            const video = (videoElement as any).elt;
-            if (video.currentTime >= video.duration - 0.1) {
-                video.pause();
-                video.currentTime = video.duration;
-
-                drawingConfig.update((state) => ({
-                    ...state,
-                    isVideoPlaying: false,
-                }));
-            }
-        }
-    };
-
     return {
         setVideo,
-        updateVideoTime,
-        checkVideoEnd,
     };
 }

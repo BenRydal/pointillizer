@@ -11,7 +11,6 @@
     let height = 400;
     let videoElement: p5.Element | null = null;
     let p5Instance: p5;
-    let lastVideoTime = 0;
     let tempControlClearScreen = false; // TODO: temporary way to clear the screen when videoPointillize button is pressed
 
     $: videoHtmlElement = videoElement ? (videoElement as any).elt : null;
@@ -118,8 +117,6 @@
     }
 
     export function setVideo(video: HTMLVideoElement) {
-        lastVideoTime = 0;
-
         drawingConfig.update((state) => ({
             ...state,
             videoTime: 0,
