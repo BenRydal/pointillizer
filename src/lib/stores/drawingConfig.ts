@@ -9,6 +9,7 @@ interface DrawingConfig {
     isVideoPlaying: boolean;
     videoTime: number;
     imageElement: p5.Image | null;
+    imageFrameArray: p5.Image[];
 }
 
 const defaultConfig: DrawingConfig = {
@@ -19,6 +20,7 @@ const defaultConfig: DrawingConfig = {
     isVideoPlaying: false,
     videoTime: 0,
     imageElement: null,
+    imageFrameArray: [],
 };
 
 export const drawingConfig = writable<DrawingConfig>(defaultConfig);

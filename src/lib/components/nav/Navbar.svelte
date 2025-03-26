@@ -1,6 +1,7 @@
 <script lang="ts">
     import IconHelp from "~icons/material-symbols/help-outline";
     import IconSliders from "~icons/material-symbols/settings";
+    import IconLayoutGrid from "~icons/material-symbols/grid-view";
     import IconUpload from "~icons/material-symbols/upload";
     import IconDatabase from "~icons/material-symbols/database";
     import { onMount } from "svelte";
@@ -12,6 +13,9 @@
     export let onResolve: () => void;
     export let onReset: () => void;
     export let onPause: () => void;
+    export let onSaveFrame: () => void;
+    export let onClearAllFrames: () => void;
+    export let onClearLastFrame: () => void;
 
     onMount(() => {
         openHelpModal();
@@ -83,6 +87,31 @@
                     <span class="label-text w-full">Dot Size: {$drawingConfig.dotSize} px</span>
                     <input type="range" min="1" max="50" step="1" bind:value={$drawingConfig.dotSize} class="range range-sm w-full" on:input={(e) => drawingConfig.update((c) => ({ ...c, dotSize: parseInt(e.currentTarget.value) }))} />
                 </label>
+            </ul>
+        </div>
+
+        <!-- Views/Frames Dropdown -->
+        <div class="dropdown dropdown-end">
+            <div tabindex="0" role="button" class="btn btn-ghost flex gap-2">
+                <IconLayoutGrid class="w-5 h-5" />
+                Views
+            </div>
+            <ul tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-[1] w-80 p-4 shadow mt-4">
+                <!-- Buttons Section -->
+                <li class="flex gap-2 pb-2 border-b border-gray-300">
+                    <button
+                        class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200"
+                        on:click={(e) => {
+                            onPause();
+                            e.currentTarget.textContent = e.currentTarget.textContent === "Show Frame View" ? "Hide Frame View" : "Show Frame View";
+                        }}
+                    >
+                        Show Frame View
+                    </button>
+                    <button class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200" on:click={onSaveFrame}> Save Frame </button>
+                    <button class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200" on:click={onClearLastFrame}> Clear Last Frame </button>
+                    <button class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200" on:click={onClearAllFrames}> Clear All Frames </button>
+                </li>
             </ul>
         </div>
 

@@ -97,6 +97,32 @@
         return { scaledWidth, scaledHeight };
     }
 
+    export function appendToImageFrameArray() {
+        const currentImage = videoElement?.get() || $drawingConfig.imageElement;
+        if (!currentImage) return;
+        drawingConfig.update((state) => ({
+            ...state,
+            imageFrameArray: [...(state.imageFrameArray || []), currentImage],
+        }));
+    }
+
+    export function clearLastImageFrame() {
+        drawingConfig.update((state) => {
+            const updatedArray = state.imageFrameArray && state.imageFrameArray.length > 0 ? state.imageFrameArray.slice(0, -1) : []; // Ensure it's always an array
+            return {
+                ...state,
+                imageFrameArray: updatedArray,
+            };
+        });
+    }
+
+    export function clearImageFrameArray() {
+        drawingConfig.update((state) => ({
+            ...state,
+            imageFrameArray: [],
+        }));
+    }
+
     export function resolveImage() {
         const currentImage = videoElement?.get() || $drawingConfig.imageElement;
         if (!currentImage) return;
