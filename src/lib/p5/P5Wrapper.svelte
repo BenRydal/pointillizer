@@ -69,7 +69,34 @@
 
         const drawFrameView = () => {
             if ($drawingConfig.imageFrameArray) {
+                const totalImages = $drawingConfig.imageFrameArray.length;
+                $drawingConfig.imageFrameArray.forEach((img, index) => {
+                    const { scaledWidth, scaledHeight } = getScaledImgDimensions(img, true, totalImages);
+                    pointillizeFrames(img, index, totalImages);
+                });
             }
+        };
+
+        const pointillizeFrames = (currentImage, index, totalImages) => {
+            for (let i = 0; i < $drawingConfig.animationSpeed; i++) {
+                drawPointFrames(currentImage, index, totalImages);
+            }
+        };
+
+        const drawPointFrames = (currentImage, index, totalImages) => {
+            const { scaledWidth, scaledHeight } = getScaledImgDimensions(currentImage, true, totalImages);
+            const pixelXPos = Math.floor(p5Instance.random(currentImage.width));
+            const pixelYPos = Math.floor(p5Instance.random(currentImage.height));
+            const pixelColor = currentImage.get(pixelXPos, pixelYPos);
+            p5Instance.fill(pixelColor);
+            // Map image pixel position to size of screen
+            const { x, y } = getScaledXAndY(currentImage, index, totalImages);
+
+            // Map the pixel positions from the image space to the screen space
+            const xPos = p5Instance.map(pixelXPos, 0, currentImage.width, x - scaledWidth / 2, x + scaledWidth / 2);
+            const yPos = p5Instance.map(pixelYPos, 0, currentImage.height, y - scaledHeight / 2, y + scaledHeight / 2);
+
+            p5Instance.circle(xPos, yPos, $drawingConfig.dotSize);
         };
 
         const pointillize = (currentImage) => {
@@ -91,20 +118,54 @@
         };
     };
 
-    export function getScaledImgDimensions(img: p5.Image) {
+    export function getScaledImgDimensions(img: p5.Image, useGridLayout = false, totalImages = 1) {
         let scaledWidth, scaledHeight;
-        let imgAspectRatio = img.width / img.height; // Calculate the image's aspect ratio
-        let screenAspectRatio = p5Instance.width / p5Instance.height; // Calculate the screen's aspect ratio
-        if (imgAspectRatio > screenAspectRatio) {
-            // If image is wider in aspect ratio than the screen
-            scaledWidth = p5Instance.width;
-            scaledHeight = p5Instance.width / imgAspectRatio;
+        let imgAspectRatio = img.width / img.height; // Image's aspect ratio
+        let screenAspectRatio = p5Instance.width / p5Instance.height; // Screen's aspect ratio
+
+        if (!useGridLayout || totalImages === 1) {
+            // 🔹 Original single-image scaling
+            if (imgAspectRatio > screenAspectRatio) {
+                scaledWidth = p5Instance.width;
+                scaledHeight = p5Instance.width / imgAspectRatio;
+            } else {
+                scaledWidth = p5Instance.height * imgAspectRatio;
+                scaledHeight = p5Instance.height;
+            }
         } else {
-            // If image is taller in aspect ratio than the screen
-            scaledWidth = p5Instance.height * imgAspectRatio;
-            scaledHeight = p5Instance.height;
+            // 🔹 New multi-image grid layout
+            let cols = Math.ceil(Math.sqrt(totalImages)); // Grid columns
+            let rows = Math.ceil(totalImages / cols); // Grid rows
+
+            let maxImgWidth = p5Instance.width / cols;
+            let maxImgHeight = p5Instance.height / rows;
+
+            let scaleFactor = Math.min(maxImgWidth / img.width, maxImgHeight / img.height);
+            scaledWidth = img.width * scaleFactor;
+            scaledHeight = img.height * scaleFactor;
         }
+
         return { scaledWidth, scaledHeight };
+    }
+
+    export function getScaledXAndY(img: p5.Image, index: number, totalImages: number) {
+        // Grid layout calculation (based on total number of images)
+        let cols = Math.ceil(Math.sqrt(totalImages));
+        let rows = Math.ceil(totalImages / cols);
+
+        const spacing = 20;
+        let maxImgWidth = (p5Instance.width - (cols - 1) * spacing) / cols; // Adjust width based on spacing
+        let maxImgHeight = (p5Instance.height - (rows - 1) * spacing) / rows; // Adjust height based on spacing
+
+        // Calculate the column and row index for the current image
+        let colIndex = index % cols;
+        let rowIndex = Math.floor(index / cols);
+
+        // Calculate x, y for positioning in grid (taking spacing into account)
+        let x = colIndex * (maxImgWidth + spacing) + maxImgWidth / 2;
+        let y = rowIndex * (maxImgHeight + spacing) + maxImgHeight / 2;
+
+        return { x, y };
     }
 
     export function appendToImageFrameArray() {
@@ -134,10 +195,19 @@
     }
 
     export function resolveImage() {
-        const currentImage = videoElement?.get() || $drawingConfig.imageElement;
-        if (!currentImage) return;
-        const { scaledWidth, scaledHeight } = getScaledImgDimensions(currentImage);
-        p5Instance.image(currentImage, p5Instance.width / 2, p5Instance.height / 2, scaledWidth, scaledHeight);
+        if ($drawingConfig.imageFrameArray) {
+            const totalImages = $drawingConfig.imageFrameArray.length;
+            $drawingConfig.imageFrameArray.forEach((img, index) => {
+                const { scaledWidth, scaledHeight } = getScaledImgDimensions(img, true, totalImages);
+                const { x, y } = getScaledXAndY(img, index, totalImages);
+                p5Instance.image(img, x, y, scaledWidth, scaledHeight); // Draw image
+            });
+        } else {
+            const currentImage = videoElement?.get() || $drawingConfig.imageElement;
+            if (!currentImage) return;
+            const { scaledWidth, scaledHeight } = getScaledImgDimensions(currentImage);
+            p5Instance.image(currentImage, p5Instance.width / 2, p5Instance.height / 2, scaledWidth, scaledHeight);
+        }
     }
 
     export function resetAnimation() {

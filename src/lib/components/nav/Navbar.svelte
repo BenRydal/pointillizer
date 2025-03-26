@@ -102,7 +102,7 @@
                     <button
                         class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200"
                         on:click={(e) => {
-                            onPause();
+                            drawingConfig.update((state) => ({ ...state, isFrameView: !state.isFrameView }));
                             e.currentTarget.textContent = e.currentTarget.textContent === "Show Frame View" ? "Hide Frame View" : "Show Frame View";
                         }}
                     >
