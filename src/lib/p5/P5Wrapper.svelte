@@ -41,6 +41,11 @@
         };
 
         p5.draw = () => {
+            if ($drawingConfig.isFrameView) drawFrameView();
+            else drawNormalView();
+        };
+
+        const drawNormalView = () => {
             if (videoElement) {
                 const currentImage = videoElement.get(); // Capture the frame
                 if (!$drawingConfig.isVideoPointillize) {
@@ -59,6 +64,11 @@
                 const currentImage = $drawingConfig.imageElement;
                 pointillize(currentImage);
                 tempControlClearScreen = false;
+            }
+        };
+
+        const drawFrameView = () => {
+            if ($drawingConfig.imageFrameArray) {
             }
         };
 
