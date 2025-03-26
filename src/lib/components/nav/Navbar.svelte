@@ -1,6 +1,7 @@
 <script lang="ts">
     import IconHelp from "~icons/material-symbols/help-outline";
     import IconSliders from "~icons/material-symbols/settings";
+    import IconLayoutGrid from "~icons/material-symbols/grid-view";
     import IconUpload from "~icons/material-symbols/upload";
     import IconDatabase from "~icons/material-symbols/database";
     import { onMount } from "svelte";
@@ -12,6 +13,9 @@
     export let onResolve: () => void;
     export let onReset: () => void;
     export let onPause: () => void;
+    export let onSaveFrame: () => void;
+    export let onClearAllFrames: () => void;
+    export let onClearLastFrame: () => void;
 
     onMount(() => {
         openHelpModal();
@@ -86,6 +90,32 @@
             </ul>
         </div>
 
+        <!-- Views/Frames Dropdown -->
+        <div class="dropdown dropdown-end">
+            <div tabindex="0" role="button" class="btn btn-ghost flex gap-2">
+                <IconLayoutGrid class="w-5 h-5" />
+                Frame View
+            </div>
+            <ul tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-[1] w-80 p-4 shadow mt-4">
+                <!-- Buttons Section -->
+                <li class="flex gap-2 pb-2 border-b border-gray-300">
+                    <button
+                        class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200"
+                        on:click={(e) => {
+                            drawingConfig.update((state) => ({ ...state, isFrameView: !state.isFrameView }));
+                            onReset();
+                            e.currentTarget.textContent = e.currentTarget.textContent === "Show Frame View" ? "Hide Frame View" : "Show Frame View";
+                        }}
+                    >
+                        Show Frame View
+                    </button>
+                    <button class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200" on:click={onSaveFrame}> Save Frame </button>
+                    <button class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200" on:click={onClearLastFrame}> Clear Last Frame </button>
+                    <button class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200" on:click={onClearAllFrames}> Clear All Frames </button>
+                </li>
+            </ul>
+        </div>
+
         <!-- File Upload -->
         <label class="btn btn-ghost gap-2">
             <IconUpload class="w-5 h-5" />
@@ -118,12 +148,24 @@
 <dialog id="help_modal" class="modal">
     <div class="modal-box w-11/12 max-w-3xl">
         <h3 class="font-bold text-2xl mb-4 text-center">Pointillizer</h3>
-        <p class="py-2">Welcome to the Pointillizer! This tool is designed to help you apply a technique known as pointillism in interactive and playful ways to visualize and experience images and video.</p>
-        <p class="py-2">Here's how it works: First, <strong>load</strong> an image, video, or one of the example datasets. Then use different interaction techniques to animate the data by adjusting <strong>animation speed or dot size</strong>. You can <strong>pause/resume</strong> the animation, <strong>reset</strong> the animation, or <strong>resolve</strong> the image to see the original image or video frame.</p>
+        <p class="py-2">Welcome to the Pointillizer! This interactive tool lets you apply a technique known as pointillism in interactive and playful ways to visualize and experience images and video.</p>
+
+        <p class="py-2"><strong>Here's how it works:</strong></p>
+        <ul class="list-disc pl-6 text-gray-700">
+            <li><strong>Load</strong> an image, video, or one of the example datasets.</li>
+            <li>Use the <strong>Interactions Tab</strong> to adjust the <em>animation speed</em> or <em>dot size</em>, and <em>pause, resume, and reset</em> the animation to experience your data in different ways, or <em>resolve</em> the image to see the original photo or video frame.</li>
+            <li>Use the <strong>Frame View Tab</strong> to save images and video frames and display them side-by-side to comparatively animate and experience your data.</li>
+        </ul>
+
         <p class="py-2 text-center">
-            <a href="https://youtu.be/whyit6baEzk" class="text-blue-500 underline" target="_blank" rel="noopener noreferrer"> Please also watch this demonstration video </a>
+            <a href="https://youtu.be/whyit6baEzk" class="text-blue-500 underline" target="_blank" rel="noopener noreferrer">Watch this demonstration video to learn more</a>
         </p>
-        <p class="text-sm text-gray-500 mt-4 italic">The Pointillizer is an open-source project built with Svelte, JavaScript and p5.js licensed under the GNU General Public License Version 2.0. It is developed by Ben Rydal Shapiro, Edwin Zhao and contributors with support from the National Science Foundation #1623690 and #2100784. Special thanks to Dan Shiffman and the p5.js community, who inspired this work</p>
+
+        <p class="text-sm text-gray-500 mt-4 italic">
+            The Pointillizer is an open-source project built with Svelte, JavaScript, and p5.js licensed under the GNU General Public License Version 2.0. It is developed by Ben Rydal Shapiro, Deborah Silvis, Edwin Zhao, and contributors with support from the National Science Foundation #1623690 and #2100784. Special thanks to
+            <a href="https://thecodingtrain.com" target="_blank" class="text-blue-500 hover:underline">Dan Shiffman</a> and the
+            <a href="https://p5js.org" target="_blank" class="text-blue-500 hover:underline">p5.js community</a>, who inspired this work.
+        </p>
 
         <div class="modal-action">
             <a href="https://forms.gle/jfV6zntsvua4k3XdA" target="_blank" class="btn bg-gray-300 text-black">Feedback</a>

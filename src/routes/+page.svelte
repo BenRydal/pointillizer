@@ -14,6 +14,7 @@
 
         try {
             p5Component.setImage(filePath);
+            p5Component.resetAnimation();
         } catch (error) {
             console.error("Error setting example image:", error);
         }
@@ -63,7 +64,21 @@
     function handlePauseButton() {
         p5Component.updateLoop();
     }
+
+    function handleSaveFrameButton() {
+        p5Component.appendToImageFrameArray();
+    }
+
+    function handleClearLastFrameButton() {
+        p5Component.clearLastImageFrame();
+        p5Component.resetAnimation();
+    }
+
+    function handleClearAllFramesButton() {
+        p5Component.clearImageFrameArray();
+        p5Component.resetAnimation();
+    }
 </script>
 
-<Navbar onSelectExample={handleExampleDropDown} onImageUpload={handleImageUpload} onVideoUpload={handleVideoUpload} onResolve={handleResolveButton} onReset={handleResetButton} onPause={handlePauseButton} />
+<Navbar onClearLastFrame={handleClearLastFrameButton} onClearAllFrames={handleClearAllFramesButton} onSaveFrame={handleSaveFrameButton} onSelectExample={handleExampleDropDown} onImageUpload={handleImageUpload} onVideoUpload={handleVideoUpload} onResolve={handleResolveButton} onReset={handleResetButton} onPause={handlePauseButton} />
 <P5Wrapper bind:this={p5Component} />

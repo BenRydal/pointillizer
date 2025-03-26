@@ -11,7 +11,6 @@
     let height = 400;
     let videoElement: p5.Element | null = null;
     let p5Instance: p5;
-    let lastVideoTime = 0;
     let tempControlClearScreen = false; // TODO: temporary way to clear the screen when videoPointillize button is pressed
 
     $: videoHtmlElement = videoElement ? (videoElement as any).elt : null;
@@ -41,7 +40,14 @@
             p5.background(255);
         };
 
+        // p5.draw method
         p5.draw = () => {
+            if ($drawingConfig.isFrameView) drawFrameView();
+            else drawNormalView();
+        };
+
+        // Function to draw in normal view
+        const drawNormalView = () => {
             if (videoElement) {
                 const currentImage = videoElement.get(); // Capture the frame
                 if (!$drawingConfig.isVideoPointillize) {
@@ -50,7 +56,7 @@
                         p5.background(255);
                         tempControlClearScreen = true;
                     }
-                    pointillize(currentImage);
+                    drawPointillizedImage(currentImage, 0, 1);
                 } else {
                     const { scaledWidth, scaledHeight } = getScaledImgDimensions(currentImage);
                     p5.image(currentImage, p5Instance.width / 2, p5Instance.height / 2, scaledWidth, scaledHeight);
@@ -58,51 +64,146 @@
                 }
             } else if ($drawingConfig.imageElement) {
                 const currentImage = $drawingConfig.imageElement;
-                pointillize(currentImage);
+                drawPointillizedImage(currentImage, 0, 1);
                 tempControlClearScreen = false;
             }
         };
 
-        const pointillize = (currentImage) => {
-            for (let i = 0; i < $drawingConfig.animationSpeed; i++) {
-                drawPoint(currentImage);
+        // Function to draw in frame view (grid layout)
+        const drawFrameView = () => {
+            if ($drawingConfig.imageFrameArray && $drawingConfig.imageFrameArray.length) {
+                const totalImages = $drawingConfig.imageFrameArray.length;
+                $drawingConfig.imageFrameArray.forEach((img, index) => {
+                    drawPointillizedImage(img, index, totalImages, true); // Use grid layout
+                });
             }
         };
 
-        const drawPoint = (currentImage) => {
-            const { scaledWidth, scaledHeight } = getScaledImgDimensions(currentImage);
-            const pixelXPos = Math.floor(p5Instance.random(currentImage.width));
-            const pixelYPos = Math.floor(p5Instance.random(currentImage.height));
-            const pixelColor = currentImage.get(pixelXPos, pixelYPos);
-            p5Instance.fill(pixelColor);
-            // Map image pixel position to size of screen
-            const xPos = p5Instance.map(pixelXPos, 0, currentImage.width, p5Instance.width / 2 - scaledWidth / 2, p5Instance.width / 2 + scaledWidth / 2);
-            const yPos = p5Instance.map(pixelYPos, 0, currentImage.height, p5Instance.height / 2 - scaledHeight / 2, p5Instance.height / 2 + scaledHeight / 2);
-            p5Instance.circle(xPos, yPos, $drawingConfig.dotSize);
+        // Consolidated pointillized image drawing logic for both normal and frame view
+        const drawPointillizedImage = (currentImage: p5.Image, index: number, totalImages: number, isFrameView: boolean = false) => {
+            const { scaledWidth, scaledHeight } = getScaledImgDimensions(currentImage, isFrameView, totalImages);
+            const { x, y } = getScaledXAndY(currentImage, index, totalImages);
+
+            for (let i = 0; i < $drawingConfig.animationSpeed; i++) {
+                const pixelXPos = Math.floor(p5Instance.random(currentImage.width));
+                const pixelYPos = Math.floor(p5Instance.random(currentImage.height));
+                const pixelColor = currentImage.get(pixelXPos, pixelYPos);
+                p5Instance.fill(pixelColor);
+
+                // Map the pixel positions to screen space
+                const xPos = p5Instance.map(pixelXPos, 0, currentImage.width, x - scaledWidth / 2, x + scaledWidth / 2);
+                const yPos = p5Instance.map(pixelYPos, 0, currentImage.height, y - scaledHeight / 2, y + scaledHeight / 2);
+
+                p5Instance.circle(xPos, yPos, $drawingConfig.dotSize);
+            }
         };
     };
 
-    export function getScaledImgDimensions(img: p5.Image) {
+    // Get the scaled dimensions of an image, considering grid layout
+    export function getScaledImgDimensions(img: p5.Image, useGridLayout = false, totalImages = 1) {
         let scaledWidth, scaledHeight;
-        let imgAspectRatio = img.width / img.height; // Calculate the image's aspect ratio
-        let screenAspectRatio = p5Instance.width / p5Instance.height; // Calculate the screen's aspect ratio
-        if (imgAspectRatio > screenAspectRatio) {
-            // If image is wider in aspect ratio than the screen
-            scaledWidth = p5Instance.width;
-            scaledHeight = p5Instance.width / imgAspectRatio;
+        let imgAspectRatio = img.width / img.height; // Image's aspect ratio
+        let screenAspectRatio = p5Instance.width / p5Instance.height; // Screen's aspect ratio
+
+        if (!useGridLayout || totalImages === 1) {
+            // 🔹 Original single-image scaling
+            if (imgAspectRatio > screenAspectRatio) {
+                scaledWidth = p5Instance.width;
+                scaledHeight = p5Instance.width / imgAspectRatio;
+            } else {
+                scaledWidth = p5Instance.height * imgAspectRatio;
+                scaledHeight = p5Instance.height;
+            }
         } else {
-            // If image is taller in aspect ratio than the screen
-            scaledWidth = p5Instance.height * imgAspectRatio;
-            scaledHeight = p5Instance.height;
+            // 🔹 Grid layout
+            const cols = Math.ceil(Math.sqrt(totalImages));
+            const rows = Math.ceil(totalImages / cols);
+
+            let maxImgWidth = (p5Instance.width - (cols - 1) * 20) / cols; // Spacing
+            let maxImgHeight = (p5Instance.height - (rows - 1) * 20) / rows;
+
+            let scaleFactor = Math.min(maxImgWidth / img.width, maxImgHeight / img.height);
+            scaledWidth = img.width * scaleFactor;
+            scaledHeight = img.height * scaleFactor;
         }
+
         return { scaledWidth, scaledHeight };
     }
 
-    export function resolveImage() {
+    // Get the x, y positioning for each image, based on its index and grid layout
+    export function getScaledXAndY(img: p5.Image, index: number, totalImages: number) {
+        // Grid layout calculation (based on total number of images)
+        let cols = Math.ceil(Math.sqrt(totalImages));
+        let rows = Math.ceil(totalImages / cols);
+
+        const spacing = 20;
+        let maxImgWidth = (p5Instance.width - (cols - 1) * spacing) / cols; // Adjust width based on spacing
+        let maxImgHeight = (p5Instance.height - (rows - 1) * spacing) / rows; // Adjust height based on spacing
+
+        // Calculate the column and row index for the current image
+        let colIndex = index % cols;
+        let rowIndex = Math.floor(index / cols);
+
+        // Calculate x, y for positioning in grid (taking spacing into account)
+        let x = colIndex * (maxImgWidth + spacing) + maxImgWidth / 2;
+        let y = rowIndex * (maxImgHeight + spacing) + maxImgHeight / 2;
+
+        return { x, y };
+    }
+
+    export function appendToImageFrameArray() {
         const currentImage = videoElement?.get() || $drawingConfig.imageElement;
         if (!currentImage) return;
-        const { scaledWidth, scaledHeight } = getScaledImgDimensions(currentImage);
-        p5Instance.image(currentImage, p5Instance.width / 2, p5Instance.height / 2, scaledWidth, scaledHeight);
+        drawingConfig.update((state) => ({
+            ...state,
+            imageFrameArray: [...(state.imageFrameArray || []), currentImage],
+        }));
+        if ($drawingConfig.isFrameView) resetAnimation();
+    }
+
+    export function clearLastImageFrame() {
+        drawingConfig.update((state) => {
+            const updatedArray = state.imageFrameArray && state.imageFrameArray.length > 0 ? state.imageFrameArray.slice(0, -1) : []; // Ensure it's always an array
+            return {
+                ...state,
+                imageFrameArray: updatedArray,
+            };
+        });
+    }
+
+    export function clearImageFrameArray() {
+        drawingConfig.update((state) => ({
+            ...state,
+            imageFrameArray: [],
+        }));
+    }
+
+    export function resolveImage() {
+        if ($drawingConfig.isFrameView) {
+            drawFrameImages();
+        } else {
+            drawSingleImage();
+        }
+    }
+
+    export function drawFrameImages() {
+        const images = $drawingConfig.imageFrameArray;
+        if (images && images.length > 0) {
+            const totalImages = images.length;
+            images.forEach((img, index) => {
+                const { scaledWidth, scaledHeight } = getScaledImgDimensions(img, true, totalImages);
+                const { x, y } = getScaledXAndY(img, index, totalImages);
+                p5Instance.image(img, x, y, scaledWidth, scaledHeight); // Draw image
+            });
+        }
+    }
+
+    export function drawSingleImage() {
+        const currentImage = videoElement?.get() || $drawingConfig.imageElement;
+        if (currentImage) {
+            const { scaledWidth, scaledHeight } = getScaledImgDimensions(currentImage);
+            p5Instance.image(currentImage, p5Instance.width / 2, p5Instance.height / 2, scaledWidth, scaledHeight);
+        }
     }
 
     export function resetAnimation() {
@@ -118,8 +219,6 @@
     }
 
     export function setVideo(video: HTMLVideoElement) {
-        lastVideoTime = 0;
-
         drawingConfig.update((state) => ({
             ...state,
             videoTime: 0,
