@@ -73,20 +73,16 @@
                 </li>
 
                 <!-- Animation Speed Slider -->
-                <li>
-                    <label class="label cursor-pointer flex-col items-start gap-2 w-full">
-                        <span class="label-text w-full">Animation Speed: {$drawingConfig.animationSpeed} x</span>
-                        <input type="range" min="1" max="100" step="1" bind:value={$drawingConfig.animationSpeed} class="range range-sm w-full" on:input={(e) => drawingConfig.update((c) => ({ ...c, animationSpeed: parseInt(e.currentTarget.value) }))} />
-                    </label>
-                </li>
+                <label class="label cursor-pointer flex-col items-start gap-2 w-full">
+                    <span class="label-text w-full">Animation Speed: {$drawingConfig.animationSpeed} x</span>
+                    <input type="range" min="1" max="100" step="1" bind:value={$drawingConfig.animationSpeed} class="range range-sm w-full" on:input={(e) => drawingConfig.update((c) => ({ ...c, animationSpeed: parseInt(e.currentTarget.value) }))} />
+                </label>
 
                 <!-- Dot Size Slider -->
-                <li>
-                    <label class="label cursor-pointer flex-col items-start gap-2 w-full">
-                        <span class="label-text w-full">Dot Size: {$drawingConfig.dotSize} px</span>
-                        <input type="range" min="1" max="50" step="1" bind:value={$drawingConfig.dotSize} class="range range-sm w-full" on:input={(e) => drawingConfig.update((c) => ({ ...c, dotSize: parseInt(e.currentTarget.value) }))} />
-                    </label>
-                </li>
+                <label class="label cursor-pointer flex-col items-start gap-2 w-full">
+                    <span class="label-text w-full">Dot Size: {$drawingConfig.dotSize} px</span>
+                    <input type="range" min="1" max="50" step="1" bind:value={$drawingConfig.dotSize} class="range range-sm w-full" on:input={(e) => drawingConfig.update((c) => ({ ...c, dotSize: parseInt(e.currentTarget.value) }))} />
+                </label>
             </ul>
         </div>
 
