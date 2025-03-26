@@ -12,7 +12,7 @@
     let videoElement: p5.Element | null = null;
     let p5Instance: p5;
     let lastVideoTime = 0;
-    let tempControlClearScreen = false;
+    let tempControlClearScreen = false; // TODO: temporary way to clear the screen when videoPointillize button is pressed
 
     $: videoHtmlElement = videoElement ? (videoElement as any).elt : null;
 
@@ -44,7 +44,6 @@
         p5.draw = () => {
             if (videoElement) {
                 const currentImage = videoElement.get(); // Capture the frame
-                currentImage.loadPixels();
                 if (!$drawingConfig.isVideoPointillize) {
                     // TODO: This is a temp way to clear the screen when videoPointillize button is pressed
                     if (!tempControlClearScreen) {
@@ -102,8 +101,6 @@
     export function resolveImage() {
         const currentImage = videoElement?.get() || $drawingConfig.imageElement;
         if (!currentImage) return;
-
-        currentImage.loadPixels(); // TODO: is this needed?
         const { scaledWidth, scaledHeight } = getScaledImgDimensions(currentImage);
         p5Instance.image(currentImage, p5Instance.width / 2, p5Instance.height / 2, scaledWidth, scaledHeight);
     }
