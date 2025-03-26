@@ -158,6 +158,7 @@
             ...state,
             imageFrameArray: [...(state.imageFrameArray || []), currentImage],
         }));
+        if ($drawingConfig.isFrameView) resetAnimation();
     }
 
     export function clearLastImageFrame() {
@@ -178,16 +179,28 @@
     }
 
     export function resolveImage() {
-        if ($drawingConfig.imageFrameArray && $drawingConfig.imageFrameArray.length > 0) {
-            const totalImages = $drawingConfig.imageFrameArray.length;
-            $drawingConfig.imageFrameArray.forEach((img, index) => {
+        if ($drawingConfig.isFrameView) {
+            drawFrameImages();
+        } else {
+            drawSingleImage();
+        }
+    }
+
+    export function drawFrameImages() {
+        const images = $drawingConfig.imageFrameArray;
+        if (images && images.length > 0) {
+            const totalImages = images.length;
+            images.forEach((img, index) => {
                 const { scaledWidth, scaledHeight } = getScaledImgDimensions(img, true, totalImages);
                 const { x, y } = getScaledXAndY(img, index, totalImages);
                 p5Instance.image(img, x, y, scaledWidth, scaledHeight); // Draw image
             });
-        } else {
-            const currentImage = videoElement?.get() || $drawingConfig.imageElement;
-            if (!currentImage) return;
+        }
+    }
+
+    export function drawSingleImage() {
+        const currentImage = videoElement?.get() || $drawingConfig.imageElement;
+        if (currentImage) {
             const { scaledWidth, scaledHeight } = getScaledImgDimensions(currentImage);
             p5Instance.image(currentImage, p5Instance.width / 2, p5Instance.height / 2, scaledWidth, scaledHeight);
         }

@@ -14,6 +14,7 @@
 
         try {
             p5Component.setImage(filePath);
+            p5Component.resetAnimation();
         } catch (error) {
             console.error("Error setting example image:", error);
         }
@@ -70,10 +71,12 @@
 
     function handleClearLastFrameButton() {
         p5Component.clearLastImageFrame();
+        p5Component.resetAnimation();
     }
 
     function handleClearAllFramesButton() {
         p5Component.clearImageFrameArray();
+        p5Component.resetAnimation();
     }
 </script>
 
