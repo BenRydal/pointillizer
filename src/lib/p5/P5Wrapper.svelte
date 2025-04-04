@@ -47,24 +47,6 @@
             if (!$drawingConfig.isFrameView && $drawingConfig.imageFrameArray && $drawingConfig.imageFrameArray.length) drawImageFrames();
         };
 
-        const drawImageFrames = () => {
-            const margin = 10; // Spacing between images
-            const leftPadding = 50; // Shift images to the right
-            const topPadding = 25;
-            const { scaledWidth, scaledHeight } = getSmallImgDimensions($drawingConfig.imageFrameArray[0]); // Uniform size
-
-            let x = leftPadding,
-                y = topPadding;
-
-            for (const img of $drawingConfig.imageFrameArray) {
-                // Draw the image at (x, y)
-                p5Instance.image(img, x, y, scaledWidth, scaledHeight);
-
-                // Move down for the next image
-                y += scaledHeight + margin;
-            }
-        };
-
         // Function to draw in normal view
         const drawNormalView = () => {
             if (videoElement) {
@@ -96,6 +78,24 @@
                     drawPointillizedImage(img, index, totalImages, true); // Use grid layout
                     drawImageOutlineBlack(img, index, totalImages, true);
                 });
+            }
+        };
+
+        const drawImageFrames = () => {
+            const margin = 10; // Spacing between images
+            const leftPadding = 50; // Shift images to the right
+            const topPadding = 25;
+            const { scaledWidth, scaledHeight } = getSmallImgDimensions($drawingConfig.imageFrameArray[0]); // Uniform size
+
+            let x = leftPadding,
+                y = topPadding;
+
+            for (const img of $drawingConfig.imageFrameArray) {
+                // Draw the image at (x, y)
+                p5Instance.image(img, x, y, scaledWidth, scaledHeight);
+
+                // Move down for the next image
+                y += scaledHeight + margin;
             }
         };
 
