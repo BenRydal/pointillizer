@@ -4,6 +4,11 @@
     import IconLayoutGrid from "~icons/material-symbols/grid-view";
     import IconUpload from "~icons/material-symbols/upload";
     import IconDatabase from "~icons/material-symbols/database";
+    import IconPause from "~icons/material-symbols/pause";
+    import IconImage from "~icons/material-symbols/image";
+    import IconRefresh from "~icons/material-symbols/refresh";
+    import IconPlayArrow from "~icons/material-symbols/play-arrow";
+
     import { onMount } from "svelte";
     import { drawingConfig } from "$lib/stores/drawingConfig";
 
@@ -16,6 +21,7 @@
     export let onSaveFrame: () => void;
     export let onClearAllFrames: () => void;
     export let onClearLastFrame: () => void;
+    let pauseIcon = true;
 
     onMount(() => {
         openHelpModal();
@@ -49,33 +55,36 @@
         <a class="btn btn-ghost text-xl" href="https://interactiongeography.org">Pointillizer</a>
     </div>
     <div class="flex justify-end items-center gap-2">
-        <!-- Help -->
-        <button class="btn btn-ghost" on:click={openHelpModal}>
-            <IconHelp class="w-5 h-5" />
+        <button
+            class="btn btn-ghost"
+            on:click={(e) => {
+                pauseIcon = !pauseIcon;
+                onPause();
+            }}
+            title={pauseIcon ? "Pause animation" : "Resume animation"}
+        >
+            {#if pauseIcon}
+                <IconPause class="w-5 h-5" />
+            {:else}
+                <IconPlayArrow class="w-5 h-5" />
+            {/if}
+        </button>
+
+        <button class="btn btn-ghost" on:click={onResolve} title="Resolve image">
+            <IconImage class="w-5 h-5" />
+        </button>
+
+        <button class="btn btn-ghost" on:click={onReset} title="Reset the canvas">
+            <IconRefresh class="w-5 h-5" />
         </button>
 
         <!-- Interactions Dropdown -->
         <div class="dropdown dropdown-end">
             <div tabindex="0" role="button" class="btn btn-ghost flex gap-2">
                 <IconSliders class="w-5 h-5" />
-                Interactions
+                Settings
             </div>
             <ul tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-[1] w-80 p-4 shadow mt-4">
-                <!-- Buttons Section -->
-                <li class="flex gap-2 pb-2 border-b border-gray-300">
-                    <button
-                        class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200"
-                        on:click={(e) => {
-                            onPause();
-                            e.currentTarget.textContent = e.currentTarget.textContent === "Pause" ? "Resume" : "Pause";
-                        }}
-                    >
-                        Pause
-                    </button>
-                    <button class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200" on:click={onResolve}> Resolve </button>
-                    <button class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200" on:click={onReset}> Reset </button>
-                </li>
-
                 <!-- Animation Speed Slider -->
                 <label class="label cursor-pointer flex-col items-start gap-2 w-full">
                     <span class="label-text w-full">Animation Speed: {$drawingConfig.animationSpeed} x</span>
@@ -142,6 +151,11 @@
                 </li>
             </ul>
         </div>
+
+        <!-- Help -->
+        <button class="btn btn-ghost" on:click={openHelpModal}>
+            <IconHelp class="w-5 h-5" />
+        </button>
     </div>
 </div>
 
