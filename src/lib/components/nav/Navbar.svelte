@@ -8,6 +8,11 @@
     import IconImage from "~icons/material-symbols/image";
     import IconRefresh from "~icons/material-symbols/refresh";
     import IconPlayArrow from "~icons/material-symbols/play-arrow";
+    import IconVisibility from "~icons/material-symbols/visibility";
+    import IconVisibilityOff from "~icons/material-symbols/visibility-off";
+    import IconSave from "~icons/material-symbols/save";
+    import IconDeleteOutline from "~icons/material-symbols/delete-outline";
+    import IconDeleteForeverOutline from "~icons/material-symbols/delete-forever-outline";
 
     import { onMount } from "svelte";
     import { drawingConfig } from "$lib/stores/drawingConfig";
@@ -22,6 +27,7 @@
     export let onClearAllFrames: () => void;
     export let onClearLastFrame: () => void;
     let pauseIcon = true;
+    let frameViewIcon = false;
 
     onMount(() => {
         openHelpModal();
@@ -109,18 +115,35 @@
                 <!-- Buttons Section -->
                 <li class="flex gap-2 pb-2 border-b border-gray-300">
                     <button
-                        class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200"
+                        class="btn btn-sm btn-outline w-full flex items-center gap-2 text-gray-800 border-gray-300 hover:bg-gray-200"
                         on:click={(e) => {
                             drawingConfig.update((state) => ({ ...state, isFrameView: !state.isFrameView }));
+                            frameViewIcon = !frameViewIcon;
                             onReset();
-                            e.currentTarget.textContent = e.currentTarget.textContent === "Show Frame View" ? "Hide Frame View" : "Show Frame View";
                         }}
+                        title={frameViewIcon ? "Hide Frame View" : "Show Frame View"}
                     >
-                        Show Frame View
+                        {#if !frameViewIcon}
+                            <IconVisibility class="w-5 h-5" />
+                            Show Frame View
+                        {:else}
+                            <IconVisibilityOff class="w-5 h-5" />
+                            Hide Frame View
+                        {/if}
                     </button>
-                    <button class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200" on:click={onSaveFrame}> Save Frame </button>
-                    <button class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200" on:click={onClearLastFrame}> Clear Last Frame </button>
-                    <button class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200" on:click={onClearAllFrames}> Clear All Frames </button>
+
+                    <button class="btn btn-sm btn-outline w-full flex items-center gap-2 text-gray-800 border-gray-300 hover:bg-gray-200" on:click={onSaveFrame}>
+                        <IconSave class="w-5 h-5" />
+                        Save Frame
+                    </button>
+                    <button class="btn btn-sm btn-outline w-full flex items-center gap-2 text-gray-800 border-gray-300 hover:bg-gray-200" on:click={onClearLastFrame}>
+                        <IconDeleteOutline class="w-5 h-5" />
+                        Clear Last Frame
+                    </button>
+                    <button class="btn btn-sm btn-outline w-full flex items-center gap-2 text-gray-800 border-gray-300 hover:bg-gray-200" on:click={onClearAllFrames}>
+                        <IconDeleteForeverOutline class="w-5 h-5" />
+                        Clear All Frames
+                    </button>
                 </li>
             </ul>
         </div>
