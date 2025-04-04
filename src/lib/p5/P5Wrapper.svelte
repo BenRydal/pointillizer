@@ -44,6 +44,25 @@
         p5.draw = () => {
             if ($drawingConfig.isFrameView) drawFrameView();
             else drawNormalView();
+            if (!$drawingConfig.isFrameView && $drawingConfig.imageFrameArray && $drawingConfig.imageFrameArray.length) drawImageFrames();
+        };
+
+        const drawImageFrames = () => {
+            const margin = 10; // Spacing between images
+            const leftPadding = 50; // Shift images to the right
+            const topPadding = 25;
+            const { scaledWidth, scaledHeight } = getSmallImgDimensions($drawingConfig.imageFrameArray[0]); // Uniform size
+
+            let x = leftPadding,
+                y = topPadding;
+
+            for (const img of $drawingConfig.imageFrameArray) {
+                // Draw the image at (x, y)
+                p5Instance.image(img, x, y, scaledWidth, scaledHeight);
+
+                // Move down for the next image
+                y += scaledHeight + margin;
+            }
         };
 
         // Function to draw in normal view
@@ -146,6 +165,24 @@
             scaledHeight = img.height * scaleFactor;
         }
 
+        return { scaledWidth, scaledHeight };
+    }
+
+    export function getSmallImgDimensions(img: p5.Image) {
+        const smallWidth = 50;
+        const smallHeight = 50;
+        let scaledWidth, scaledHeight;
+        let imgAspectRatio = img.width / img.height; // Image's aspect ratio
+        let screenAspectRatio = smallWidth / smallHeight;
+
+        // 🔹 Original single-image scaling
+        if (imgAspectRatio > screenAspectRatio) {
+            scaledWidth = smallWidth;
+            scaledHeight = smallWidth / imgAspectRatio;
+        } else {
+            scaledWidth = smallHeight * imgAspectRatio;
+            scaledHeight = smallHeight;
+        }
         return { scaledWidth, scaledHeight };
     }
 
