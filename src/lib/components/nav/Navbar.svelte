@@ -78,7 +78,7 @@
             <IconRefresh class="w-5 h-5" />
         </button>
 
-        <!-- Interactions Dropdown -->
+        <!-- Settings Dropdown -->
         <div class="dropdown dropdown-end">
             <div tabindex="0" role="button" class="btn btn-ghost flex gap-2">
                 <IconSliders class="w-5 h-5" />

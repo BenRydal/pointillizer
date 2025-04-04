@@ -75,6 +75,7 @@
                 const totalImages = $drawingConfig.imageFrameArray.length;
                 $drawingConfig.imageFrameArray.forEach((img, index) => {
                     drawPointillizedImage(img, index, totalImages, true); // Use grid layout
+                    drawImageOutlineBlack(img, index, totalImages, true);
                 });
             }
         };
@@ -97,6 +98,24 @@
                 p5Instance.circle(xPos, yPos, $drawingConfig.dotSize);
             }
         };
+    };
+
+    const drawImageOutlineBlack = (currentImage: p5.Image, index: number, totalImages: number, isFrameView: boolean = false) => {
+        const { scaledWidth, scaledHeight } = getScaledImgDimensions(currentImage, isFrameView, totalImages);
+        const { x, y } = getScaledXAndY(currentImage, index, totalImages);
+
+        // Draw a black box around the image
+        p5Instance.noFill(); // No fill, just an outline
+        p5Instance.stroke(0); // Black border
+        p5Instance.strokeWeight(3); // Adjust border thickness
+
+        p5Instance.rect(
+            x - scaledWidth / 2, // Left X position
+            y - scaledHeight / 2, // Top Y position
+            scaledWidth, // Width of the rectangle
+            scaledHeight // Height of the rectangle
+        );
+        p5Instance.noStroke();
     };
 
     // Get the scaled dimensions of an image, considering grid layout
