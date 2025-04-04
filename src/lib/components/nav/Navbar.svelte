@@ -119,7 +119,7 @@
         <!-- File Upload -->
         <label class="btn btn-ghost gap-2">
             <IconUpload class="w-5 h-5" />
-            Upload File
+            Load File
             <input type="file" class="hidden" accept="video/*,image/*" on:change={handleFileUpload} />
         </label>
 
@@ -127,7 +127,7 @@
         <div class="dropdown dropdown-end">
             <div tabindex="0" role="button" class="btn btn-ghost flex gap-2">
                 <IconDatabase class="w-5 h-5" />
-                Select Example Data
+                Example Data
             </div>
             <ul tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-[1] w-80 p-4 shadow mt-4">
                 <!-- Example Data Options -->
