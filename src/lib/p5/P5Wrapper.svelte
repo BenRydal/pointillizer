@@ -51,7 +51,7 @@
         const drawNormalView = () => {
             if (videoElement) {
                 const currentImage = videoElement.get(); // Capture the frame
-                if (!$drawingConfig.isVideoPointillize) {
+                if ($drawingConfig.isVideoPointillize) {
                     // TODO: This is a temp way to clear the screen when videoPointillize button is pressed
                     if (!tempControlClearScreen) {
                         p5.background(255);

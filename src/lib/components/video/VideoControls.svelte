@@ -113,9 +113,9 @@
             <!-- Pointillize Button -->
             <button on:click={() => drawingConfig.update((config) => ({ ...config, isVideoPointillize: !config.isVideoPointillize }))} class="bg-gray-800 hover:bg-gray-600 text-white px-2 py-1 rounded-md flex items-center justify-center shadow-md text-sm">
                 {#if $drawingConfig.isVideoPointillize}
-                    Pointillize
-                {:else}
                     Resolve
+                {:else}
+                    Pointillize
                 {/if}
             </button>
         </div>
