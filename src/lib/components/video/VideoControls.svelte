@@ -2,6 +2,8 @@
     import { onMount, afterUpdate } from "svelte";
     import IconPlay from "~icons/material-symbols/play-arrow";
     import IconPause from "~icons/material-symbols/pause";
+    import IconVolumeOff from "~icons/material-symbols/volume-off";
+    import IconVolumeUp from "~icons/material-symbols/volume-up";
     import { drawingConfig } from "$lib/stores/drawingConfig";
 
     export let videoElement: HTMLVideoElement;
@@ -11,6 +13,7 @@
     let currentTime = 0;
     let isDraggingProgress = false;
     let progressBarElement: HTMLProgressElement;
+    let isMuted = true;
 
     function updateDuration() {
         if (videoElement && !isNaN(videoElement.duration)) {
@@ -68,7 +71,6 @@
     function setupVideoListeners() {
         if (videoElement) {
             removeVideoListeners();
-
             videoElement.addEventListener("timeupdate", updateProgress);
             videoElement.addEventListener("loadedmetadata", updateDuration);
             videoElement.addEventListener("durationchange", updateDuration);
@@ -96,6 +98,18 @@
             videoElement.pause();
         }
     }
+
+    function toggleVideoMute() {
+        if (isMuted) {
+            videoElement.volume = 1;
+            videoElement.muted = false;
+            isMuted = false;
+        } else {
+            videoElement.volume = 0;
+            videoElement.muted = true;
+            isMuted = true;
+        }
+    }
 </script>
 
 <div class="video-controls p-2 rounded-b-lg">
@@ -110,12 +124,20 @@
                 {/if}
             </button>
 
+            <button on:click={toggleVideoMute} class="bg-gray-800 hover:bg-gray-600 text-white p-1 rounded-md flex items-center justify-center w-8 h-8 shadow-md">
+                {#if isMuted}
+                    <IconVolumeOff class="w-5 h-5" />
+                {:else}
+                    <IconVolumeUp class="w-5 h-5" />
+                {/if}
+            </button>
+
             <!-- Pointillize Button -->
             <button on:click={() => drawingConfig.update((config) => ({ ...config, isVideoPointillize: !config.isVideoPointillize }))} class="bg-gray-800 hover:bg-gray-600 text-white px-2 py-1 rounded-md flex items-center justify-center shadow-md text-sm">
                 {#if $drawingConfig.isVideoPointillize}
-                    Pointillize
-                {:else}
                     Resolve
+                {:else}
+                    Pointillize
                 {/if}
             </button>
         </div>

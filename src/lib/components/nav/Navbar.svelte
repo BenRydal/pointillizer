@@ -4,6 +4,16 @@
     import IconLayoutGrid from "~icons/material-symbols/grid-view";
     import IconUpload from "~icons/material-symbols/upload";
     import IconDatabase from "~icons/material-symbols/database";
+    import IconPause from "~icons/material-symbols/pause";
+    import IconImage from "~icons/material-symbols/image";
+    import IconRefresh from "~icons/material-symbols/refresh";
+    import IconPlayArrow from "~icons/material-symbols/play-arrow";
+    import IconVisibility from "~icons/material-symbols/visibility";
+    import IconVisibilityOff from "~icons/material-symbols/visibility-off";
+    import IconSave from "~icons/material-symbols/save";
+    import IconDeleteOutline from "~icons/material-symbols/delete-outline";
+    import IconDeleteForeverOutline from "~icons/material-symbols/delete-forever-outline";
+
     import { onMount } from "svelte";
     import { drawingConfig } from "$lib/stores/drawingConfig";
 
@@ -16,6 +26,8 @@
     export let onSaveFrame: () => void;
     export let onClearAllFrames: () => void;
     export let onClearLastFrame: () => void;
+    let pauseIcon = true;
+    let frameViewIcon = false;
 
     onMount(() => {
         openHelpModal();
@@ -49,33 +61,36 @@
         <a class="btn btn-ghost text-xl" href="https://interactiongeography.org">Pointillizer</a>
     </div>
     <div class="flex justify-end items-center gap-2">
-        <!-- Help -->
-        <button class="btn btn-ghost" on:click={openHelpModal}>
-            <IconHelp class="w-5 h-5" />
+        <button
+            class="btn btn-ghost"
+            on:click={(e) => {
+                pauseIcon = !pauseIcon;
+                onPause();
+            }}
+            title={pauseIcon ? "Pause animation" : "Resume animation"}
+        >
+            {#if pauseIcon}
+                <IconPause class="w-5 h-5" />
+            {:else}
+                <IconPlayArrow class="w-5 h-5" />
+            {/if}
         </button>
 
-        <!-- Interactions Dropdown -->
+        <button class="btn btn-ghost" on:click={onResolve} title="Resolve image">
+            <IconImage class="w-5 h-5" />
+        </button>
+
+        <button class="btn btn-ghost" on:click={onReset} title="Reset the canvas">
+            <IconRefresh class="w-5 h-5" />
+        </button>
+
+        <!-- Settings Dropdown -->
         <div class="dropdown dropdown-end">
             <div tabindex="0" role="button" class="btn btn-ghost flex gap-2">
                 <IconSliders class="w-5 h-5" />
-                Interactions
+                Settings
             </div>
             <ul tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-[1] w-80 p-4 shadow mt-4">
-                <!-- Buttons Section -->
-                <li class="flex gap-2 pb-2 border-b border-gray-300">
-                    <button
-                        class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200"
-                        on:click={(e) => {
-                            onPause();
-                            e.currentTarget.textContent = e.currentTarget.textContent === "Pause" ? "Resume" : "Pause";
-                        }}
-                    >
-                        Pause
-                    </button>
-                    <button class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200" on:click={onResolve}> Resolve </button>
-                    <button class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200" on:click={onReset}> Reset </button>
-                </li>
-
                 <!-- Animation Speed Slider -->
                 <label class="label cursor-pointer flex-col items-start gap-2 w-full">
                     <span class="label-text w-full">Animation Speed: {$drawingConfig.animationSpeed} x</span>
@@ -100,18 +115,35 @@
                 <!-- Buttons Section -->
                 <li class="flex gap-2 pb-2 border-b border-gray-300">
                     <button
-                        class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200"
+                        class="btn btn-sm btn-outline w-full flex items-center gap-2 text-gray-800 border-gray-300 hover:bg-gray-200"
                         on:click={(e) => {
                             drawingConfig.update((state) => ({ ...state, isFrameView: !state.isFrameView }));
+                            frameViewIcon = !frameViewIcon;
                             onReset();
-                            e.currentTarget.textContent = e.currentTarget.textContent === "Show Frame View" ? "Hide Frame View" : "Show Frame View";
                         }}
+                        title={frameViewIcon ? "Hide Frame View" : "Show Frame View"}
                     >
-                        Show Frame View
+                        {#if !frameViewIcon}
+                            <IconVisibility class="w-5 h-5" />
+                            Show Frame View
+                        {:else}
+                            <IconVisibilityOff class="w-5 h-5" />
+                            Hide Frame View
+                        {/if}
                     </button>
-                    <button class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200" on:click={onSaveFrame}> Save Frame </button>
-                    <button class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200" on:click={onClearLastFrame}> Clear Last Frame </button>
-                    <button class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200" on:click={onClearAllFrames}> Clear All Frames </button>
+
+                    <button class="btn btn-sm btn-outline w-full flex items-center gap-2 text-gray-800 border-gray-300 hover:bg-gray-200" on:click={onSaveFrame}>
+                        <IconSave class="w-5 h-5" />
+                        Save Frame
+                    </button>
+                    <button class="btn btn-sm btn-outline w-full flex items-center gap-2 text-gray-800 border-gray-300 hover:bg-gray-200" on:click={onClearLastFrame}>
+                        <IconDeleteOutline class="w-5 h-5" />
+                        Clear Last Frame
+                    </button>
+                    <button class="btn btn-sm btn-outline w-full flex items-center gap-2 text-gray-800 border-gray-300 hover:bg-gray-200" on:click={onClearAllFrames}>
+                        <IconDeleteForeverOutline class="w-5 h-5" />
+                        Clear All Frames
+                    </button>
                 </li>
             </ul>
         </div>
@@ -119,7 +151,7 @@
         <!-- File Upload -->
         <label class="btn btn-ghost gap-2">
             <IconUpload class="w-5 h-5" />
-            Upload File
+            Load File
             <input type="file" class="hidden" accept="video/*,image/*" on:change={handleFileUpload} />
         </label>
 
@@ -127,7 +159,7 @@
         <div class="dropdown dropdown-end">
             <div tabindex="0" role="button" class="btn btn-ghost flex gap-2">
                 <IconDatabase class="w-5 h-5" />
-                Select Example Data
+                Example Data
             </div>
             <ul tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-[1] w-80 p-4 shadow mt-4">
                 <!-- Example Data Options -->
@@ -142,6 +174,11 @@
                 </li>
             </ul>
         </div>
+
+        <!-- Help -->
+        <button class="btn btn-ghost" on:click={openHelpModal}>
+            <IconHelp class="w-5 h-5" />
+        </button>
     </div>
 </div>
 
@@ -152,9 +189,10 @@
 
         <p class="py-2"><strong>Here's how it works:</strong></p>
         <ul class="list-disc pl-6 text-gray-700">
-            <li><strong>Load</strong> an image, video, or one of the example datasets.</li>
-            <li>Use the <strong>Interactions Tab</strong> to adjust the <em>animation speed</em> or <em>dot size</em>, and <em>pause, resume, and reset</em> the animation to experience your data in different ways, or <em>resolve</em> the image to see the original photo or video frame.</li>
-            <li>Use the <strong>Frame View Tab</strong> to save images and video frames and display them side-by-side to comparatively animate and experience your data.</li>
+            <li><strong>Load</strong> an image, video, or one of the example datasets to begin pointillizing your data</li>
+            <li>Use the top menu to <strong>play/pause</strong> the animation, <strong>reset</strong> the canvas, or <strong>resolve</strong> the image</li>
+            <li>Use the <strong>Settings Tab</strong> to adjust the pointillizer's <em>animation speed</em> or <em>dot size</em></li>
+            <li>Use the <strong>Frame View Tab</strong> to save images or video frames and display them side-by-side to comparatively animate and experience your data</li>
         </ul>
 
         <p class="py-2 text-center">

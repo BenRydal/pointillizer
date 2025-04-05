@@ -44,13 +44,14 @@
         p5.draw = () => {
             if ($drawingConfig.isFrameView) drawFrameView();
             else drawNormalView();
+            if (!$drawingConfig.isFrameView && $drawingConfig.imageFrameArray && $drawingConfig.imageFrameArray.length) drawImageFrames();
         };
 
         // Function to draw in normal view
         const drawNormalView = () => {
             if (videoElement) {
                 const currentImage = videoElement.get(); // Capture the frame
-                if (!$drawingConfig.isVideoPointillize) {
+                if ($drawingConfig.isVideoPointillize) {
                     // TODO: This is a temp way to clear the screen when videoPointillize button is pressed
                     if (!tempControlClearScreen) {
                         p5.background(255);
@@ -75,7 +76,26 @@
                 const totalImages = $drawingConfig.imageFrameArray.length;
                 $drawingConfig.imageFrameArray.forEach((img, index) => {
                     drawPointillizedImage(img, index, totalImages, true); // Use grid layout
+                    drawImageOutlineBlack(img, index, totalImages, true);
                 });
+            }
+        };
+
+        const drawImageFrames = () => {
+            const margin = 10; // Spacing between images
+            const leftPadding = 50; // Shift images to the right
+            const topPadding = 25;
+            const { scaledWidth, scaledHeight } = getSmallImgDimensions($drawingConfig.imageFrameArray[0]); // Uniform size
+
+            let x = leftPadding,
+                y = topPadding;
+
+            for (const img of $drawingConfig.imageFrameArray) {
+                // Draw the image at (x, y)
+                p5Instance.image(img, x, y, scaledWidth, scaledHeight);
+
+                // Move down for the next image
+                y += scaledHeight + margin;
             }
         };
 
@@ -97,6 +117,24 @@
                 p5Instance.circle(xPos, yPos, $drawingConfig.dotSize);
             }
         };
+    };
+
+    const drawImageOutlineBlack = (currentImage: p5.Image, index: number, totalImages: number, isFrameView: boolean = false) => {
+        const { scaledWidth, scaledHeight } = getScaledImgDimensions(currentImage, isFrameView, totalImages);
+        const { x, y } = getScaledXAndY(currentImage, index, totalImages);
+
+        // Draw a black box around the image
+        p5Instance.noFill(); // No fill, just an outline
+        p5Instance.stroke(0); // Black border
+        p5Instance.strokeWeight(3); // Adjust border thickness
+
+        p5Instance.rect(
+            x - scaledWidth / 2, // Left X position
+            y - scaledHeight / 2, // Top Y position
+            scaledWidth, // Width of the rectangle
+            scaledHeight // Height of the rectangle
+        );
+        p5Instance.noStroke();
     };
 
     // Get the scaled dimensions of an image, considering grid layout
@@ -127,6 +165,24 @@
             scaledHeight = img.height * scaleFactor;
         }
 
+        return { scaledWidth, scaledHeight };
+    }
+
+    export function getSmallImgDimensions(img: p5.Image) {
+        const smallWidth = 50;
+        const smallHeight = 50;
+        let scaledWidth, scaledHeight;
+        let imgAspectRatio = img.width / img.height; // Image's aspect ratio
+        let screenAspectRatio = smallWidth / smallHeight;
+
+        // 🔹 Original single-image scaling
+        if (imgAspectRatio > screenAspectRatio) {
+            scaledWidth = smallWidth;
+            scaledHeight = smallWidth / imgAspectRatio;
+        } else {
+            scaledWidth = smallHeight * imgAspectRatio;
+            scaledHeight = smallHeight;
+        }
         return { scaledWidth, scaledHeight };
     }
 
