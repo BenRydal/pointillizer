@@ -48,6 +48,7 @@ export function setupVideo(p5: p5) {
         });
 
         p5Vid.hide();
+        p5Vid.volume(0);
 
         p5Vid.elt.onplay = () => drawingConfig.update((state) => ({ ...state, isVideoPlaying: true }));
 
