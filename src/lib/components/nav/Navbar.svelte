@@ -189,9 +189,10 @@
 
         <p class="py-2"><strong>Here's how it works:</strong></p>
         <ul class="list-disc pl-6 text-gray-700">
-            <li><strong>Load</strong> an image, video, or one of the example datasets.</li>
-            <li>Use the <strong>Interactions Tab</strong> to adjust the <em>animation speed</em> or <em>dot size</em>, and <em>pause, resume, and reset</em> the animation to experience your data in different ways, or <em>resolve</em> the image to see the original photo or video frame.</li>
-            <li>Use the <strong>Frame View Tab</strong> to save images and video frames and display them side-by-side to comparatively animate and experience your data.</li>
+            <li><strong>Load</strong> an image, video, or one of the example datasets to begin pointillizing your data</li>
+            <li>Use the top menu to <strong>play/pause</strong> the animation, <strong>reset</strong> the canvas, or <strong>resolve</strong> the image</li>
+            <li>Use the <strong>Settings Tab</strong> to adjust the pointillizer's <em>animation speed</em> or <em>dot size</em></li>
+            <li>Use the <strong>Frame View Tab</strong> to save images or video frames and display them side-by-side to comparatively animate and experience your data</li>
         </ul>
 
         <p class="py-2 text-center">
