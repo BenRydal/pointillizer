@@ -169,9 +169,6 @@
                 <li class="mb-2">
                     <button class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200" on:click={() => onSelectExample("example-2")}> Museum Gallery </button>
                 </li>
-                <li class="mb-2">
-                    <button class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200" on:click={() => onSelectExample("example-1")}> Other </button>
-                </li>
             </ul>
         </div>
 
