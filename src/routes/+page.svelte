@@ -47,6 +47,7 @@
 
         try {
             p5Component.setImage(fileUrl);
+            p5Component.resetAnimation();
         } catch (error) {
             console.error("Error setting uploaded image:", error);
             alert("Something went wrong while loading the image.");
