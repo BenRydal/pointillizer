@@ -62,7 +62,7 @@
 
 <div class="navbar bg-base-100 h-16">
     <div class="flex-1">
-        <a class="btn btn-ghost text-xl" href="https://interactiongeography.org">Pointillizer</a>
+        <a class="btn btn-ghost text-xl" href="https://pointillizer.org">Pointillizer</a>
     </div>
     <div class="flex justify-end items-center gap-2">
         <button
