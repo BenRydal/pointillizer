@@ -13,6 +13,10 @@
     import IconSave from "~icons/material-symbols/save";
     import IconDeleteOutline from "~icons/material-symbols/delete-outline";
     import IconDeleteForeverOutline from "~icons/material-symbols/delete-forever-outline";
+    import IconPlayCircle from "~icons/material-symbols/play-circle";
+    import IconSettings from "~icons/material-symbols/settings";
+    import IconKeyboard from "~icons/material-symbols/keyboard";
+    import IconPrivacyTip from "~icons/material-symbols/privacy-tip";
 
     import { onMount } from "svelte";
     import { drawingConfig } from "$lib/stores/drawingConfig";
@@ -181,34 +185,93 @@
 
 <dialog id="help_modal" class="modal">
     <div class="modal-box w-11/12 max-w-3xl">
-        <h3 class="font-bold text-2xl mb-4 text-center">Pointillizer</h3>
-        <p class="py-2">Welcome to the Pointillizer! This interactive tool lets you apply a technique known as pointillism in interactive and playful ways to visualize and experience images and video.</p>
+        <h3 class="font-bold text-2xl mb-4 text-center flex items-center justify-center gap-2">
+            <IconHelp class="text-xl" /> Pointillizer
+        </h3>
 
-        <p class="py-2"><strong>Here's how it works:</strong></p>
-        <ul class="list-disc pl-6 text-gray-700">
-            <li><strong>Load</strong> an image, video, or one of the example datasets to begin pointillizing your data</li>
-            <li>Use the top menu to <strong>play/pause</strong> the animation, <strong>reset</strong> the canvas, or <strong>resolve</strong> the image</li>
-            <li>Use the <strong>Settings Tab</strong> to adjust the pointillizer's <em>animation speed</em> or <em>dot size</em></li>
-            <li>Use the <strong>Frame View Tab</strong> to save images or video frames and display them side-by-side to comparatively animate and experience your data</li>
-        </ul>
+        <div class="space-y-4 text-base">
+            <p>
+                Welcome to <strong>Pointillizer</strong>! This interactive tool lets you apply the artistic technique of pointillism to visualize and experience images and video in playful, dynamic ways.
+            </p>
 
-        <p class="py-2 text-center">
-            <a href="https://youtu.be/whyit6baEzk" class="text-blue-500 underline" target="_blank" rel="noopener noreferrer">Watch this demonstration video to learn more</a>
-        </p>
+            <ul class="space-y-2">
+                <li class="flex items-start gap-2">
+                    <IconUpload class="text-xl mt-1" />
+                    <span>
+                        <strong>Upload</strong> an <strong>image</strong> or <strong>video</strong>, or select an <strong>example dataset</strong>.
+                    </span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <IconPlayCircle class="text-xl mt-1" />
+                    <span>
+                        Your image will <strong>start pointillizing</strong> automatically. Use the top menu to
+                        <strong class="inline-flex items-center gap-1">
+                            pause
+                            <IconPause class="text-base" />
+                        </strong>,
+                        <strong class="inline-flex items-center gap-1">
+                            reset
+                            <IconRefresh class="text-base" />
+                        </strong>, or
+                        <strong class="inline-flex items-center gap-1">
+                            resolve
+                            <IconImage class="text-base" />
+                        </strong> the image.
+                    </span>
+                </li>
 
-        <p class="text-sm text-gray-500 mt-4 italic">
-            The Pointillizer is an open-source project built with Svelte, JavaScript, and p5.js licensed under the GNU General Public License Version 2.0. It is developed by Ben Rydal Shapiro, Deborah Silvis, Edwin Zhao, and contributors with support from the National Science Foundation #1623690 and #2100784. Special thanks to
-            <a href="https://thecodingtrain.com" target="_blank" class="text-blue-500 hover:underline">Dan Shiffman</a> and the
-            <a href="https://p5js.org" target="_blank" class="text-blue-500 hover:underline">p5.js community</a>, who inspired this work.
-        </p>
+                <li class="flex items-start gap-2">
+                    <IconSettings class="text-xl mt-1" />
+                    <span>
+                        <strong>Adjust</strong> the <em>animation speed</em> and <em>dot size</em> in the <strong>settings</strong> menu.
+                    </span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <IconLayoutGrid class="text-xl mt-1" />
+                    <span>
+                        Use the <strong>frame view menu</strong> to <em>save images</em> or <em>video frames</em> and compare them side-by-side.
+                    </span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <IconKeyboard class="text-xl mt-1" />
+                    <span>
+                        Try using keyboard shortcuts like
+                        <kbd class="border px-1 rounded">space</kbd> to play/pause or
+                        <kbd class="border px-1 rounded">r</kbd> to reset the canvas.
+                    </span>
+                </li>
+            </ul>
 
-        <div class="modal-action">
-            <a href="https://forms.gle/jfV6zntsvua4k3XdA" target="_blank" class="btn bg-gray-300 text-black">Feedback</a>
+            <p class="text-green-600 font-medium flex items-center gap-2">
+                <IconPrivacyTip class="text-xl" />
+                All your data stays local on your device. Nothing is uploaded or stored externally.
+            </p>
+
+            <p class="text-center">
+                <a href="https://youtu.be/whyit6baEzk" target="_blank" rel="noopener noreferrer" class="inline-block px-4 py-2 bg-gray-300 text-black rounded-lg shadow hover:bg-gray-400 transition">
+                    <IconPlayArrow class="inline-block mr-2 text-lg" /> Watch Demonstration Video
+                </a>
+            </p>
+        </div>
+
+        <div class="text-sm text-gray-500 mt-6 italic space-y-2">
+            <p>
+                Pointillizer is an
+                <a href="https://github.com/your-repo-link" class="text-blue-500 underline" target="_blank">open-source project</a>
+                built with Svelte, JavaScript, and p5.js, licensed under the GNU General Public License Version 2.0. It is developed by Ben Rydal Shapiro, Deborah Silvis, Edwin Zhao, and contributors with support from the National Science Foundation (#1623690, #2100784). Special thanks to
+                <a href="https://thecodingtrain.com" class="text-blue-500 underline" target="_blank">Dan Shiffman</a> and the
+                <a href="https://p5js.org" class="text-blue-500 underline" target="_blank">p5.js community</a> for their inspiration.
+            </p>
+        </div>
+
+        <div class="modal-action mt-6">
+            <a href="https://forms.gle/jfV6zntsvua4k3XdA" target="_blank" class="btn bg-gray-300 text-black"> Feedback </a>
             <form method="dialog">
-                <button class="btn">Close</button>
+                <button class="btn btn-primary">Close</button>
             </form>
         </div>
     </div>
+
     <form method="dialog" class="modal-backdrop">
         <button>close</button>
     </form>
