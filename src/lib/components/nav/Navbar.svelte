@@ -168,10 +168,28 @@
             <ul tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-[1] w-80 p-4 shadow mt-4">
                 <!-- Example Data Options -->
                 <li class="mb-2">
-                    <button class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200" on:click={() => onSelectExample("example-1")}> Kindergarten Activity </button>
+                    <button class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200" on:click={() => onSelectExample("example-1")}>Kindergarten Activity</button>
                 </li>
                 <li class="mb-2">
-                    <button class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200" on:click={() => onSelectExample("example-2")}> Museum Gallery </button>
+                    <button class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200" on:click={() => onSelectExample("example-2")}>Museum Exhibit</button>
+                </li>
+                <li class="mb-2">
+                    <button class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200" on:click={() => onSelectExample("example-3")}>Napoleon's March</button>
+                </li>
+                <li class="mb-2">
+                    <button class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200" on:click={() => onSelectExample("example-4")}>Ali vs. Sonny Liston</button>
+                </li>
+                <li class="mb-2">
+                    <button class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200" on:click={() => onSelectExample("example-5")}>Nagasaki Mushroom Cloud</button>
+                </li>
+                <li class="mb-2">
+                    <button class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200" on:click={() => onSelectExample("example-6")}>Pillars of Creation</button>
+                </li>
+                <li class="mb-2">
+                    <button class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200" on:click={() => onSelectExample("example-7")}>Migrant Mother</button>
+                </li>
+                <li class="mb-2">
+                    <button class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200" on:click={() => onSelectExample("example-8")}>Horse in Motion</button>
                 </li>
             </ul>
         </div>
