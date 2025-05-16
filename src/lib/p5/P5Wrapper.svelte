@@ -16,6 +16,19 @@
     $: videoHtmlElement = videoElement ? (videoElement as any).elt : null;
 
     onMount(() => {
+        window.addEventListener("keydown", (e) => {
+            if (e.code === "Space") {
+                e.preventDefault();
+                updateLoop();
+            } else if (e.key.toLowerCase() === "r") {
+                e.preventDefault();
+                resetAnimation();
+            } else if (e.key.toLowerCase() === "i") {
+                e.preventDefault();
+                resolveImage();
+            }
+        });
+
         const updateDimensions = () => {
             height = window.innerHeight - 64;
             width = containerDiv.clientWidth;
