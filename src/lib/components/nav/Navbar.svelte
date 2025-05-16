@@ -209,7 +209,7 @@
 
         <div class="space-y-4 text-base">
             <p>
-                Welcome to <strong>Pointillizer</strong>! This interactive tool lets you apply the artistic technique of pointillism to visualize and experience images and video in playful, dynamic ways.
+                Welcome to the <strong>Pointillizer</strong>! This interactive tool lets you apply the artistic technique of pointillism to visualize and experience images and video in playful, dynamic ways.
             </p>
 
             <ul class="space-y-2">
@@ -254,8 +254,9 @@
                     <IconKeyboard class="text-xl mt-1" />
                     <span>
                         Try using keyboard shortcuts like
-                        <kbd class="border px-1 rounded">space</kbd> to play/pause or
-                        <kbd class="border px-1 rounded">r</kbd> to reset the canvas.
+                        <kbd class="border px-1 rounded">space</kbd> to play/pause,
+                        <kbd class="border px-1 rounded">r</kbd> to reset the canvas, or
+                        <kbd class="border px-1 rounded">i</kbd> to resolve the image.
                     </span>
                 </li>
             </ul>
@@ -274,16 +275,16 @@
 
         <div class="text-sm text-gray-500 mt-6 italic space-y-2">
             <p>
-                Pointillizer is an
-                <a href="https://github.com/your-repo-link" class="text-blue-500 underline" target="_blank">open-source project</a>
-                built with Svelte, JavaScript, and p5.js, licensed under the GNU General Public License Version 2.0. It is developed by Ben Rydal Shapiro, Deborah Silvis, Edwin Zhao, and contributors with support from the National Science Foundation (#1623690, #2100784). Special thanks to
+                The Pointillizer is an
+                <a href="https://github.com/BenRydal/pointillizer" class="text-blue-500 underline" target="_blank">open-source project</a>
+                built with Svelte, JavaScript, and p5.js, licensed under the GNU General Public License Version 3.0. It is developed by Ben Rydal Shapiro, Deborah Silvis, Edwin Zhao, and contributors with support from the National Science Foundation (#1623690, #2100784). Special thanks to
                 <a href="https://thecodingtrain.com" class="text-blue-500 underline" target="_blank">Dan Shiffman</a> and the
                 <a href="https://p5js.org" class="text-blue-500 underline" target="_blank">p5.js community</a> for their inspiration.
             </p>
         </div>
 
         <div class="modal-action mt-6">
-            <a href="https://forms.gle/jfV6zntsvua4k3XdA" target="_blank" class="btn bg-gray-300 text-black"> Feedback </a>
+            <a href="https://forms.gle/7BenvArUhixRUAtn8" target="_blank" class="btn bg-gray-300 text-black"> Feedback </a>
             <form method="dialog">
                 <button class="btn btn-primary">Close</button>
             </form>
