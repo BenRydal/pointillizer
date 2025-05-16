@@ -58,6 +58,7 @@
                         tempControlClearScreen = true;
                     }
                     drawPointillizedImage(currentImage, 0, 1);
+                    if (p5Instance.mouseIsPressed) drawSpotLightImage(currentImage);
                 } else {
                     const { scaledWidth, scaledHeight } = getScaledImgDimensions(currentImage);
                     p5.image(currentImage, p5Instance.width / 2, p5Instance.height / 2, scaledWidth, scaledHeight);
@@ -66,8 +67,19 @@
             } else if ($drawingConfig.imageElement) {
                 const currentImage = $drawingConfig.imageElement;
                 drawPointillizedImage(currentImage, 0, 1);
+                if (p5Instance.mouseIsPressed) drawSpotLightImage(currentImage);
                 tempControlClearScreen = false;
             }
+        };
+
+        const drawSpotLightImage = (img: p5.Image) => {
+            const { scaledWidth, scaledHeight } = getScaledImgDimensions(img);
+            p5Instance.drawingContext.save();
+            p5Instance.drawingContext.beginPath();
+            p5Instance.drawingContext.arc(p5Instance.mouseX, p5Instance.mouseY, 100, 0, Math.PI * 2);
+            p5Instance.drawingContext.clip();
+            p5Instance.image(img, p5Instance.width / 2, p5Instance.height / 2, scaledWidth, scaledHeight);
+            p5Instance.drawingContext.restore();
         };
 
         // Function to draw in frame view (grid layout)
@@ -307,6 +319,7 @@
                     ...state,
                     imageElement: p5Img,
                 }));
+                resetAnimation();
             },
             (e) => {
                 alert("Error loading image file. Please make sure it is correctly formatted as a PNG or JPG image file.");
