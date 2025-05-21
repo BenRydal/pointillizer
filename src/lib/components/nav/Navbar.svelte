@@ -32,6 +32,7 @@
     export let onClearLastFrame: () => void;
     let pauseIcon = true;
     let frameViewIcon = false;
+    $: imageFrameCount = $drawingConfig.imageFrameArray?.length || 0;
 
     onMount(() => {
         openHelpModal();
@@ -57,6 +58,15 @@
         if (modal instanceof HTMLDialogElement) {
             modal.showModal();
         }
+    }
+
+    function toggleFrameView() {
+        drawingConfig.update((state) => ({
+            ...state,
+            isFrameView: !state.isFrameView,
+        }));
+        frameViewIcon = !frameViewIcon;
+        onReset();
     }
 </script>
 
@@ -111,22 +121,21 @@
 
         <!-- Views/Frames Dropdown -->
         <div class="dropdown dropdown-end">
-            <div tabindex="0" role="button" class="btn btn-ghost flex gap-2">
-                <IconLayoutGrid class="w-5 h-5" />
+            <div tabindex="0" role="button" class="btn btn-ghost flex gap-2 relative">
+                <div class="relative">
+                    <IconLayoutGrid class="w-5 h-5" />
+                    {#if imageFrameCount > 0}
+                        <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
+                            {imageFrameCount}
+                        </span>
+                    {/if}
+                </div>
                 Frame View
             </div>
             <ul tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-[1] w-80 p-4 shadow mt-4">
                 <!-- Buttons Section -->
                 <li class="flex gap-2 pb-2 border-b border-gray-300">
-                    <button
-                        class="btn btn-sm btn-outline w-full flex items-center gap-2 text-gray-800 border-gray-300 hover:bg-gray-200"
-                        on:click={(e) => {
-                            drawingConfig.update((state) => ({ ...state, isFrameView: !state.isFrameView }));
-                            frameViewIcon = !frameViewIcon;
-                            onReset();
-                        }}
-                        title={frameViewIcon ? "Hide Frame View" : "Show Frame View"}
-                    >
+                    <button class="btn btn-sm btn-outline w-full flex items-center gap-2 text-gray-800 border-gray-300 hover:bg-gray-200" on:click={toggleFrameView} title={frameViewIcon ? "Hide Frame View" : "Show Frame View"}>
                         {#if !frameViewIcon}
                             <IconVisibility class="w-5 h-5" />
                             Show Frame View
