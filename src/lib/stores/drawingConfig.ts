@@ -11,6 +11,7 @@ interface DrawingConfig {
     imageElement: p5.Image | null;
     imageFrameArray: p5.Image[];
     isFrameView: boolean;
+    isRevealImage: boolean;
 }
 
 const defaultConfig: DrawingConfig = {
@@ -23,6 +24,7 @@ const defaultConfig: DrawingConfig = {
     imageElement: null,
     imageFrameArray: [],
     isFrameView: false,
+    isRevealImage: false,
 };
 
 export const drawingConfig = writable<DrawingConfig>(defaultConfig);
