@@ -70,7 +70,7 @@
                         tempControlClearScreen = true;
                     }
                     drawPointillizedImage(currentImage, 0, 1);
-                    if (p5Instance.mouseIsPressed) drawSpotLightImage(currentImage);
+                    if ($drawingConfig.isRevealImage && p5Instance.mouseIsPressed) drawSpotLightImage(currentImage);
                 } else {
                     const { scaledWidth, scaledHeight } = getScaledImgDimensions(currentImage);
                     p5.image(currentImage, p5Instance.width / 2, p5Instance.height / 2, scaledWidth, scaledHeight);
@@ -79,7 +79,7 @@
             } else if ($drawingConfig.imageElement) {
                 const currentImage = $drawingConfig.imageElement;
                 drawPointillizedImage(currentImage, 0, 1);
-                if (p5Instance.mouseIsPressed) drawSpotLightImage(currentImage);
+                if ($drawingConfig.isRevealImage && p5Instance.mouseIsPressed) drawSpotLightImage(currentImage);
                 tempControlClearScreen = false;
             }
         };

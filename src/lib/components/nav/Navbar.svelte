@@ -17,6 +17,7 @@
     import IconSettings from "~icons/material-symbols/settings";
     import IconKeyboard from "~icons/material-symbols/keyboard";
     import IconPrivacyTip from "~icons/material-symbols/privacy-tip";
+    import IconImageSearch from "~icons/material-symbols/image-search-outline";
 
     import { onMount } from "svelte";
     import { drawingConfig } from "$lib/stores/drawingConfig";
@@ -32,6 +33,7 @@
     export let onClearLastFrame: () => void;
     let pauseIcon = true;
     let frameViewIcon = false;
+    let isRevealing = false;
     $: imageFrameCount = $drawingConfig.imageFrameArray?.length || 0;
 
     onMount(() => {
@@ -68,6 +70,14 @@
         frameViewIcon = !frameViewIcon;
         onReset();
     }
+
+    function toggleReveal() {
+        isRevealing = !isRevealing;
+        drawingConfig.update((state) => ({
+            ...state,
+            isRevealImage: !state.isRevealImage,
+        }));
+    }
 </script>
 
 <div class="navbar bg-base-100 h-16">
@@ -96,6 +106,10 @@
 
         <button class="btn btn-ghost" on:click={onReset} title="Reset the canvas">
             <IconRefresh class="w-5 h-5" />
+        </button>
+
+        <button class={`btn btn-ghost ${isRevealing ? "bg-blue-200 text-blue-800" : ""}`} on:click={toggleReveal} title={isRevealing ? "Hide reveal view" : "Reveal image"}>
+            <IconImageSearch class="w-5 h-5" />
         </button>
 
         <!-- Settings Dropdown -->
