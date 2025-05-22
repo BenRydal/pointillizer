@@ -57,7 +57,6 @@
         p5.draw = () => {
             if ($drawingConfig.isFrameView) drawFrameView();
             else drawNormalView();
-            if (!$drawingConfig.isFrameView && $drawingConfig.imageFrameArray && $drawingConfig.imageFrameArray.length) drawImageFrames();
         };
 
         // Function to draw in normal view
@@ -103,24 +102,6 @@
                     drawPointillizedImage(img, index, totalImages, true); // Use grid layout
                     drawImageOutlineBlack(img, index, totalImages, true);
                 });
-            }
-        };
-
-        const drawImageFrames = () => {
-            const margin = 10; // Spacing between images
-            const leftPadding = 50; // Shift images to the right
-            const topPadding = 25;
-            const { scaledWidth, scaledHeight } = getSmallImgDimensions($drawingConfig.imageFrameArray[0]); // Uniform size
-
-            let x = leftPadding,
-                y = topPadding;
-
-            for (const img of $drawingConfig.imageFrameArray) {
-                // Draw the image at (x, y)
-                p5Instance.image(img, x, y, scaledWidth, scaledHeight);
-
-                // Move down for the next image
-                y += scaledHeight + margin;
             }
         };
 
@@ -193,24 +174,6 @@
         return { scaledWidth, scaledHeight };
     }
 
-    export function getSmallImgDimensions(img: p5.Image) {
-        const smallWidth = 50;
-        const smallHeight = 50;
-        let scaledWidth, scaledHeight;
-        let imgAspectRatio = img.width / img.height; // Image's aspect ratio
-        let screenAspectRatio = smallWidth / smallHeight;
-
-        // 🔹 Original single-image scaling
-        if (imgAspectRatio > screenAspectRatio) {
-            scaledWidth = smallWidth;
-            scaledHeight = smallWidth / imgAspectRatio;
-        } else {
-            scaledWidth = smallHeight * imgAspectRatio;
-            scaledHeight = smallHeight;
-        }
-        return { scaledWidth, scaledHeight };
-    }
-
     // Get the x, y positioning for each image, based on its index and grid layout
     export function getScaledXAndY(img: p5.Image, index: number, totalImages: number) {
         // Grid layout calculation (based on total number of images)
@@ -274,7 +237,7 @@
             images.forEach((img, index) => {
                 const { scaledWidth, scaledHeight } = getScaledImgDimensions(img, true, totalImages);
                 const { x, y } = getScaledXAndY(img, index, totalImages);
-                p5Instance.image(img, x, y, scaledWidth, scaledHeight); // Draw image
+                p5Instance.image(img, x, y, scaledWidth, scaledHeight);
             });
         }
     }
