@@ -31,10 +31,11 @@
     export let onSaveFrame: () => void;
     export let onClearAllFrames: () => void;
     export let onClearLastFrame: () => void;
+
     let pauseIcon = true;
-    let frameViewIcon = false;
-    let isRevealing = false;
     $: imageFrameCount = $drawingConfig.imageFrameArray?.length || 0;
+    $: isRevealing = $drawingConfig.isRevealImage || false;
+    $: frameViewIcon = $drawingConfig.isFrameView || false;
 
     onMount(() => {
         openHelpModal();
@@ -67,12 +68,10 @@
             ...state,
             isFrameView: !state.isFrameView,
         }));
-        frameViewIcon = !frameViewIcon;
         onReset();
     }
 
     function toggleReveal() {
-        isRevealing = !isRevealing;
         drawingConfig.update((state) => ({
             ...state,
             isRevealImage: !state.isRevealImage,
@@ -135,7 +134,7 @@
 
         <!-- Views/Frames Dropdown -->
         <div class="dropdown dropdown-end">
-            <div tabindex="0" role="button" class="btn btn-ghost flex gap-2 relative">
+            <div tabindex="0" role="button" class={`btn btn-ghost flex gap-2 relative transition-colors duration-200 ${frameViewIcon ? "bg-blue-200 text-blue-800" : ""}`}>
                 <div class="relative">
                     <IconLayoutGrid class="w-5 h-5" />
                     {#if imageFrameCount > 0}
@@ -146,6 +145,7 @@
                 </div>
                 Frame View
             </div>
+
             <ul tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-[1] w-80 p-4 shadow mt-4">
                 <!-- Buttons Section -->
                 <li class="flex gap-2 pb-2 border-b border-gray-300">
