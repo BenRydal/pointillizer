@@ -85,7 +85,7 @@
     </div>
     <div class="flex justify-end items-center gap-2">
         <button
-            class="btn btn-ghost"
+            class={`btn btn-ghost transition-colors duration-200 ${!pauseIcon ? "bg-blue-200 text-blue-800" : ""}`}
             on:click={(e) => {
                 pauseIcon = !pauseIcon;
                 onPause();
