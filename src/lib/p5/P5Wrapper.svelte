@@ -89,7 +89,7 @@
             const { scaledWidth, scaledHeight } = getScaledImgDimensions(img);
             p5Instance.drawingContext.save();
             p5Instance.drawingContext.beginPath();
-            p5Instance.drawingContext.arc(p5Instance.mouseX, p5Instance.mouseY, $drawingConfig.magnifySize, 0, Math.PI * 2);
+            p5Instance.drawingContext.arc(p5Instance.mouseX, p5Instance.mouseY, $drawingConfig.highlightSize, 0, Math.PI * 2);
             p5Instance.drawingContext.clip();
             p5Instance.image(img, p5Instance.width / 2, p5Instance.height / 2, scaledWidth, scaledHeight);
             p5Instance.drawingContext.restore();

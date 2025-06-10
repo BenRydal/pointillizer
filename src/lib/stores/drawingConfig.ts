@@ -7,7 +7,7 @@ interface DrawingConfig {
     isVideoPointillize: boolean;
     animationSpeed: number;
     dotSize: number;
-    magnifySize: number;
+    highlightSize: number;
     isVideoPlaying: boolean;
     videoTime: number;
     imageElement: p5.Image | null;
@@ -22,7 +22,7 @@ const defaultConfig: DrawingConfig = {
     isVideoPointillize: false,
     animationSpeed: 5,
     dotSize: 10,
-    magnifySize: 50,
+    highlightSize: 50,
     isVideoPlaying: false,
     videoTime: 0,
     imageElement: null,

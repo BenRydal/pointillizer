@@ -114,7 +114,7 @@
             {/if}
         </button>
 
-        <button class="btn btn-ghost" on:click={onResolve} title="Resolve image">
+        <button class="btn btn-ghost" on:click={onResolve} title="Reveal image">
             <IconImage class="w-5 h-5" />
         </button>
 
@@ -122,7 +122,7 @@
             <IconRefresh class="w-5 h-5" />
         </button>
 
-        <button class={`btn btn-ghost ${isRevealing ? "bg-blue-200 text-blue-800" : ""}`} on:click={toggleReveal} title={isRevealing ? "Hide reveal view" : "Reveal image"}>
+        <button class={`btn btn-ghost ${isRevealing ? "bg-blue-200 text-blue-800" : ""}`} on:click={toggleReveal} title={isRevealing ? "Hide reveal view" : "Highlight image"}>
             <IconImageSearch class="w-5 h-5" />
         </button>
 
@@ -145,10 +145,13 @@
                     <input type="range" min="1" max="50" step="1" bind:value={$drawingConfig.dotSize} class="range range-sm w-full" on:input={(e) => drawingConfig.update((c) => ({ ...c, dotSize: parseInt(e.currentTarget.value) }))} />
                 </label>
 
+                <!-- Divider line -->
+                <hr class="border-t border-gray-300 my-4" />
+
                 <!-- Magnify Size Slider -->
                 <label class="label cursor-pointer flex-col items-start gap-2 w-full">
-                    <span class="label-text w-full">Magnify Size: {$drawingConfig.magnifySize} px</span>
-                    <input type="range" min="10" max="100" step="1" bind:value={$drawingConfig.magnifySize} class="range range-sm w-full" on:input={(e) => drawingConfig.update((c) => ({ ...c, magnifySize: parseInt(e.currentTarget.value) }))} />
+                    <span class="label-text w-full">Highlight Size: {$drawingConfig.highlightSize} px</span>
+                    <input type="range" min="10" max="100" step="1" bind:value={$drawingConfig.highlightSize} class="range range-sm w-full" on:input={(e) => drawingConfig.update((c) => ({ ...c, highlightSize: parseInt(e.currentTarget.value) }))} />
                 </label>
 
                 <!-- Shape Selector -->
@@ -297,7 +300,7 @@
                 <li class="flex items-start gap-2">
                     <IconSettings class="text-xl mt-1" />
                     <span>
-                        <strong>Adjust</strong> the <em>animation speed</em> and <em>dot size</em> in the <strong>settings</strong> menu.
+                        <strong>Adjust</strong> the <em>animation speed</em>, <em>dot size</em>, and other settings in the <strong>settings</strong> menu.
                     </span>
                 </li>
                 <li class="flex items-start gap-2">
