@@ -49,6 +49,7 @@
             const canvas = p5.createCanvas(width, height);
             canvas.parent(containerDiv);
             p5.imageMode(p5.CENTER);
+            p5.rectMode(p5.CENTER);
             p5.noStroke();
             p5.background(255);
         };
@@ -105,7 +106,6 @@
             }
         };
 
-        // Consolidated pointillized image drawing logic for both normal and frame view
         const drawPointillizedImage = (currentImage: p5.Image, index: number, totalImages: number, isFrameView: boolean = false) => {
             const { scaledWidth, scaledHeight } = getScaledImgDimensions(currentImage, isFrameView, totalImages);
             const { x, y } = getScaledXAndY(currentImage, index, totalImages);
@@ -114,13 +114,47 @@
                 const pixelXPos = Math.floor(p5Instance.random(currentImage.width));
                 const pixelYPos = Math.floor(p5Instance.random(currentImage.height));
                 const pixelColor = currentImage.get(pixelXPos, pixelYPos);
-                p5Instance.fill(pixelColor);
-
-                // Map the pixel positions to screen space
+                // Map pixel position to screen space
                 const xPos = p5Instance.map(pixelXPos, 0, currentImage.width, x - scaledWidth / 2, x + scaledWidth / 2);
                 const yPos = p5Instance.map(pixelYPos, 0, currentImage.height, y - scaledHeight / 2, y + scaledHeight / 2);
+                const size = $drawingConfig.dotSize;
+                p5Instance.fill(pixelColor);
+                p5Instance.noStroke();
 
-                p5Instance.circle(xPos, yPos, $drawingConfig.dotSize);
+                switch ($drawingConfig.shape) {
+                    case "circle":
+                        p5Instance.circle(xPos, yPos, size);
+                        break;
+                    case "circleOutlined":
+                        p5Instance.stroke(0);
+                        p5Instance.circle(xPos, yPos, size);
+                        break;
+                    case "square":
+                        p5Instance.rect(xPos, yPos, size, size);
+                        break;
+                    case "squareOutlined":
+                        p5Instance.stroke(0);
+                        p5Instance.rect(xPos, yPos, size, size);
+                        break;
+                    case "plus":
+                        const plusThickness = size / 4;
+                        const plusLength = size;
+                        p5Instance.rect(xPos, yPos, plusThickness, plusLength); // vertical line
+                        p5Instance.rect(xPos, yPos, plusLength, plusThickness); // horizontal line
+                        break;
+                    case "slash":
+                        const slashLength = size;
+                        const slashThickness = size / 4;
+                        p5Instance.push();
+                        p5Instance.translate(xPos, yPos);
+                        p5Instance.rotate(-Math.PI / 4); // rotate -45 degrees for slash
+                        p5Instance.rect(0, 0, slashLength, slashThickness);
+                        p5Instance.pop();
+                        break;
+                    default:
+                        p5Instance.circle(xPos, yPos, size);
+                        break;
+                }
             }
         };
     };

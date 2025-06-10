@@ -18,9 +18,24 @@
     import IconKeyboard from "~icons/material-symbols/keyboard";
     import IconPrivacyTip from "~icons/material-symbols/privacy-tip";
     import IconImageSearch from "~icons/material-symbols/image-search-outline";
+    import IconCircle from "~icons/material-symbols/radio-button-unchecked";
+    import IconCircleOutlined from "~icons/material-symbols/circle-outline";
+    import IconSquare from "~icons/material-symbols/crop-square";
+    import IconSquareOutlined from "~icons/material-symbols/square-outline";
+    import IconPlus from "~icons/material-symbols/add";
+    import IconSlash from "~icons/material-symbols/line-weight";
 
     import { onMount } from "svelte";
-    import { drawingConfig } from "$lib/stores/drawingConfig";
+    import { drawingConfig, type ShapeType } from "$lib/stores/drawingConfig";
+
+    const shapeOptions: { name: ShapeType; icon: typeof IconCircle }[] = [
+        { name: "circle", icon: IconCircle },
+        { name: "circleOutlined", icon: IconCircleOutlined },
+        { name: "square", icon: IconSquare },
+        { name: "squareOutlined", icon: IconSquareOutlined },
+        { name: "plus", icon: IconPlus },
+        { name: "slash", icon: IconSlash },
+    ];
 
     export let onImageUpload: (event: Event) => void;
     export let onVideoUpload: (event: Event) => void;
@@ -129,6 +144,18 @@
                     <span class="label-text w-full">Dot Size: {$drawingConfig.dotSize} px</span>
                     <input type="range" min="1" max="50" step="1" bind:value={$drawingConfig.dotSize} class="range range-sm w-full" on:input={(e) => drawingConfig.update((c) => ({ ...c, dotSize: parseInt(e.currentTarget.value) }))} />
                 </label>
+
+                <!-- Shape Selector -->
+                <div class="mt-4 w-full">
+                    <label class="label-text mb-2 block">Shape</label>
+                    <div class="flex gap-2 flex-wrap">
+                        {#each shapeOptions as shape}
+                            <button class={`btn btn-sm btn-ghost border rounded-md p-2 ${$drawingConfig.shape === shape.name ? "bg-primary text-primary-content" : ""}`} on:click={() => drawingConfig.update((c) => ({ ...c, shape: shape.name }))} aria-label={shape.name} title={shape.name}>
+                                <svelte:component this={shape.icon} class="w-5 h-5" />
+                            </button>
+                        {/each}
+                    </div>
+                </div>
             </ul>
         </div>
 
