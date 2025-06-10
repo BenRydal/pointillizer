@@ -145,6 +145,12 @@
                     <input type="range" min="1" max="50" step="1" bind:value={$drawingConfig.dotSize} class="range range-sm w-full" on:input={(e) => drawingConfig.update((c) => ({ ...c, dotSize: parseInt(e.currentTarget.value) }))} />
                 </label>
 
+                <!-- Magnify Size Slider -->
+                <label class="label cursor-pointer flex-col items-start gap-2 w-full">
+                    <span class="label-text w-full">Magnify Size: {$drawingConfig.magnifySize} px</span>
+                    <input type="range" min="10" max="100" step="1" bind:value={$drawingConfig.magnifySize} class="range range-sm w-full" on:input={(e) => drawingConfig.update((c) => ({ ...c, magnifySize: parseInt(e.currentTarget.value) }))} />
+                </label>
+
                 <!-- Shape Selector -->
                 <div class="mt-4 w-full">
                     <label class="label-text mb-2 block">Shape</label>
