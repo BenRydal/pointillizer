@@ -336,9 +336,9 @@
             <p>
                 The Pointillizer is an
                 <a href="https://github.com/BenRydal/pointillizer" class="text-blue-500 underline" target="_blank">open-source project</a>
-                built with Svelte, JavaScript, and p5.js, licensed under the GNU General Public License Version 3.0. It is developed by Ben Rydal Shapiro, Deborah Silvis, Edwin Zhao, and contributors with support from the National Science Foundation (#1623690, #2100784). Special thanks to
+                built with Svelte, JavaScript, and p5.js, licensed under the GNU General Public License Version 3.0. It is developed by Ben Rydal Shapiro, Deborah Silvis, Edwin Zhao, and contributors with support from the National Science Foundation. Special thanks to
                 <a href="https://thecodingtrain.com" class="text-blue-500 underline" target="_blank">Dan Shiffman</a> and the
-                <a href="https://p5js.org" class="text-blue-500 underline" target="_blank">p5.js community</a> for their inspiration.
+                <a href="https://p5js.org" class="text-blue-500 underline" target="_blank">p5.js community</a> for their inspiration. If using Pointillizer in your research, kindly reference: Shapiro, B.R., Silvis, D., & Hall, R. (forthcoming). Visualization as Theory and Experience: Interactive Qualitative Data Visualization for the Learning Sciences. Journal of the Learning Sciences.
             </p>
         </div>
 
