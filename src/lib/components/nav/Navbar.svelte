@@ -18,9 +18,24 @@
     import IconKeyboard from "~icons/material-symbols/keyboard";
     import IconPrivacyTip from "~icons/material-symbols/privacy-tip";
     import IconImageSearch from "~icons/material-symbols/image-search-outline";
+    import IconCircle from "~icons/material-symbols/radio-button-unchecked";
+    import IconCircleOutlined from "~icons/material-symbols/circle-outline";
+    import IconSquare from "~icons/material-symbols/crop-square";
+    import IconSquareOutlined from "~icons/material-symbols/square-outline";
+    import IconPlus from "~icons/material-symbols/add";
+    import IconSlash from "~icons/material-symbols/line-weight";
 
     import { onMount } from "svelte";
-    import { drawingConfig } from "$lib/stores/drawingConfig";
+    import { drawingConfig, type ShapeType } from "$lib/stores/drawingConfig";
+
+    const shapeOptions: { name: ShapeType; icon: typeof IconCircle }[] = [
+        { name: "circle", icon: IconCircle },
+        { name: "circleOutlined", icon: IconCircleOutlined },
+        { name: "square", icon: IconSquare },
+        { name: "squareOutlined", icon: IconSquareOutlined },
+        { name: "plus", icon: IconPlus },
+        { name: "slash", icon: IconSlash },
+    ];
 
     export let onImageUpload: (event: Event) => void;
     export let onVideoUpload: (event: Event) => void;
@@ -99,7 +114,7 @@
             {/if}
         </button>
 
-        <button class="btn btn-ghost" on:click={onResolve} title="Resolve image">
+        <button class="btn btn-ghost" on:click={onResolve} title="Reveal image">
             <IconImage class="w-5 h-5" />
         </button>
 
@@ -107,7 +122,7 @@
             <IconRefresh class="w-5 h-5" />
         </button>
 
-        <button class={`btn btn-ghost ${isRevealing ? "bg-blue-200 text-blue-800" : ""}`} on:click={toggleReveal} title={isRevealing ? "Hide reveal view" : "Reveal image"}>
+        <button class={`btn btn-ghost ${isRevealing ? "bg-blue-200 text-blue-800" : ""}`} on:click={toggleReveal} title={isRevealing ? "Hide reveal view" : "Highlight image"}>
             <IconImageSearch class="w-5 h-5" />
         </button>
 
@@ -129,6 +144,27 @@
                     <span class="label-text w-full">Dot Size: {$drawingConfig.dotSize} px</span>
                     <input type="range" min="1" max="50" step="1" bind:value={$drawingConfig.dotSize} class="range range-sm w-full" on:input={(e) => drawingConfig.update((c) => ({ ...c, dotSize: parseInt(e.currentTarget.value) }))} />
                 </label>
+
+                <!-- Divider line -->
+                <hr class="border-t border-gray-300 my-4" />
+
+                <!-- Magnify Size Slider -->
+                <label class="label cursor-pointer flex-col items-start gap-2 w-full">
+                    <span class="label-text w-full">Highlight Size: {$drawingConfig.highlightSize} px</span>
+                    <input type="range" min="10" max="100" step="1" bind:value={$drawingConfig.highlightSize} class="range range-sm w-full" on:input={(e) => drawingConfig.update((c) => ({ ...c, highlightSize: parseInt(e.currentTarget.value) }))} />
+                </label>
+
+                <!-- Shape Selector -->
+                <div class="mt-4 w-full">
+                    <label class="label-text mb-2 block">Shape</label>
+                    <div class="flex gap-2 flex-wrap">
+                        {#each shapeOptions as shape}
+                            <button class={`btn btn-sm btn-ghost border rounded-md p-2 ${$drawingConfig.shape === shape.name ? "bg-primary text-primary-content" : ""}`} on:click={() => drawingConfig.update((c) => ({ ...c, shape: shape.name }))} aria-label={shape.name} title={shape.name}>
+                                <svelte:component this={shape.icon} class="w-5 h-5" />
+                            </button>
+                        {/each}
+                    </div>
+                </div>
             </ul>
         </div>
 
@@ -264,7 +300,7 @@
                 <li class="flex items-start gap-2">
                     <IconSettings class="text-xl mt-1" />
                     <span>
-                        <strong>Adjust</strong> the <em>animation speed</em> and <em>dot size</em> in the <strong>settings</strong> menu.
+                        <strong>Adjust</strong> the <em>animation speed</em>, <em>dot size</em>, and other settings in the <strong>settings</strong> menu.
                     </span>
                 </li>
                 <li class="flex items-start gap-2">
@@ -300,9 +336,9 @@
             <p>
                 The Pointillizer is an
                 <a href="https://github.com/BenRydal/pointillizer" class="text-blue-500 underline" target="_blank">open-source project</a>
-                built with Svelte, JavaScript, and p5.js, licensed under the GNU General Public License Version 3.0. It is developed by Ben Rydal Shapiro, Deborah Silvis, Edwin Zhao, and contributors with support from the National Science Foundation (#1623690, #2100784). Special thanks to
+                built with Svelte, JavaScript, and p5.js, licensed under the GNU General Public License Version 3.0. It is developed by Ben Rydal Shapiro, Deborah Silvis, Edwin Zhao, and contributors with support from the National Science Foundation. Special thanks to
                 <a href="https://thecodingtrain.com" class="text-blue-500 underline" target="_blank">Dan Shiffman</a> and the
-                <a href="https://p5js.org" class="text-blue-500 underline" target="_blank">p5.js community</a> for their inspiration.
+                <a href="https://p5js.org" class="text-blue-500 underline" target="_blank">p5.js community</a> for their inspiration. If using Pointillizer in your research, kindly reference: Shapiro, B.R., Silvis, D., & Hall, R. (forthcoming). Visualization as Theory and Experience: Interactive Qualitative Data Visualization for the Learning Sciences. Journal of the Learning Sciences.
             </p>
         </div>
 
