@@ -25,4 +25,4 @@ This work is supported by the National Science Foundation. UPDATE
 
 ## License
 
-This software is written in JavaScript and p5.js and licensed under the GNU General Public License Version 2.0. See the GNU General Public License included with this software for more details.
+This software is written in Svelte, JavaScript, and p5.js, and is licensed under the [GNU General Public License Version 3.0](./LICENSE). See the license file included with this software for more details. Sample image data is from the [Photography Project UK](https://photographyproject.uk/research/famous-photography/); rights remain with the original creators.
