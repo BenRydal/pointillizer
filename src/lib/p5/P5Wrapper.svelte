@@ -1,6 +1,6 @@
 <script lang="ts">
     import P5, { type Sketch } from "p5-svelte";
-    import p5 from "p5";
+    import type p5 from "p5";
     import { onMount } from "svelte";
     import { drawingConfig } from "../stores/drawingConfig";
     import { setupVideo } from "./features/video";
