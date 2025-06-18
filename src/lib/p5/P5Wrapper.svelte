@@ -1,6 +1,6 @@
 <script lang="ts">
     import P5, { type Sketch } from "p5-svelte";
-    import type p5 from "p5";
+    import p5 from "p5";
     import { onMount } from "svelte";
     import { drawingConfig } from "../stores/drawingConfig";
     import { setupVideo } from "./features/video";
@@ -167,7 +167,7 @@
         p5Instance.noFill(); // No fill, just an outline
         p5Instance.stroke(0); // Black border
         p5Instance.strokeWeight(3); // Adjust border thickness
-
+        p5Instance.rectMode(p5Instance.CORNER);
         p5Instance.rect(
             x - scaledWidth / 2, // Left X position
             y - scaledHeight / 2, // Top Y position
@@ -175,6 +175,7 @@
             scaledHeight // Height of the rectangle
         );
         p5Instance.noStroke();
+        p5Instance.rectMode(p5Instance.CENTER); // reset
     };
 
     // Get the scaled dimensions of an image, considering grid layout
