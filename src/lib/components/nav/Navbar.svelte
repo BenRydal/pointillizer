@@ -326,7 +326,7 @@
             </p>
 
             <p class="text-center">
-                <a href="https://youtu.be/whyit6baEzk" target="_blank" rel="noopener noreferrer" class="inline-block px-4 py-2 bg-gray-300 text-black rounded-lg shadow hover:bg-gray-400 transition">
+                <a href="https://youtu.be/JizqVOjp73g" target="_blank" rel="noopener noreferrer" class="inline-block px-4 py-2 bg-gray-300 text-black rounded-lg shadow hover:bg-gray-400 transition">
                     <IconPlayArrow class="inline-block mr-2 text-lg" /> Watch Demonstration Video
                 </a>
             </p>
