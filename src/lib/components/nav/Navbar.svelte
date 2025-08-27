@@ -334,9 +334,9 @@
 
         <div class="text-sm text-gray-500 mt-6 italic space-y-2">
             <p>
-                The Pointillizer is an <a href="https://github.com/BenRydal/pointillizer" class="text-blue-500 underline" target="_blank">open-source project</a> built with Svelte and p5.js licensed under GNU GPLv3, developed by Ben Rydal Shapiro, Deborah Silvis, Edwin Zhao, and others with support from the National Science Foundation. Special thanks to <a href="https://thecodingtrain.com" class="text-blue-500 underline" target="_blank">Dan Shiffman</a> and the <a href="https://p5js.org" class="text-blue-500 underline" target="_blank">p5.js community</a> for inspiration. Sample image data from <a href="https://photographyproject.uk/research/famous-photography/" class="text-blue-500 underline" target="_blank">Photography Project UK</a>; rights remain with original creators. If using Pointillizer in your research, kindly reference:
+                The Pointillizer is an <a href="https://github.com/BenRydal/pointillizer" class="text-blue-500 underline" target="_blank">open-source project</a> built with Svelte and p5.js licensed under GNU GPLv3, developed by Ben Rydal Shapiro, Deborah Silvis, Edwin Zhao, and others with support from the National Science Foundation. Special thanks to <a href="https://thecodingtrain.com" class="text-blue-500 underline" target="_blank">Dan Shiffman</a> and the <a href="https://p5js.org" class="text-blue-500 underline" target="_blank">p5.js community</a> for inspiration. Sample image data from Photography Project UK; rights remain with original creators. If using Pointillizer in your research, kindly reference:
             </p>
-            <p>Shapiro, B.R., Silvis, D., & Hall, R. (forthcoming). Visualization as Theory and Experience: Interactive Qualitative Data Visualization for the Learning Sciences. Journal of the Learning Sciences.</p>
+            <p>Shapiro, B.R., Silvis, D., & Hall, R. (2025). Visualization as Theory and Experience: Interactive Qualitative Data Visualization for the Learning Sciences. Journal of the Learning Sciences. <a href="https://doi.org/10.1080/10508406.2025.2537945" class="text-blue-500 underline" target="_blank">https://doi.org/10.1080/10508406.2025.2537945</a></p>
         </div>
 
         <div class="modal-action mt-6">
