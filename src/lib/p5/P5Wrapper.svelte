@@ -110,10 +110,20 @@
             const { scaledWidth, scaledHeight } = getScaledImgDimensions(currentImage, isFrameView, totalImages);
             const { x, y } = getScaledXAndY(currentImage, index, totalImages);
 
+            // Load pixels once before the loop for better performance
+            currentImage.loadPixels();
+
             for (let i = 0; i < $drawingConfig.animationSpeed; i++) {
                 const pixelXPos = Math.floor(p5Instance.random(currentImage.width));
                 const pixelYPos = Math.floor(p5Instance.random(currentImage.height));
-                const pixelColor = currentImage.get(pixelXPos, pixelYPos);
+                // Direct array access is much faster than get()
+                const pixelIndex = 4 * (pixelYPos * currentImage.width + pixelXPos);
+                const pixelColor = [
+                    currentImage.pixels[pixelIndex],
+                    currentImage.pixels[pixelIndex + 1],
+                    currentImage.pixels[pixelIndex + 2],
+                    currentImage.pixels[pixelIndex + 3]
+                ];
                 // Map pixel position to screen space
                 const xPos = p5Instance.map(pixelXPos, 0, currentImage.width, x - scaledWidth / 2, x + scaledWidth / 2);
                 const yPos = p5Instance.map(pixelYPos, 0, currentImage.height, y - scaledHeight / 2, y + scaledHeight / 2);

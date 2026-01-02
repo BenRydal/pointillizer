@@ -26,13 +26,14 @@
  * ```
  */
 declare module '$env/static/private' {
-	export const MANPATH: string;
+	export const NVM_INC: string;
 	export const COREPACK_ROOT: string;
 	export const npm_package_devDependencies_prettier: string;
 	export const TERM_PROGRAM: string;
 	export const npm_package_devDependencies_eslint_plugin_svelte: string;
 	export const NODE: string;
 	export const INIT_CWD: string;
+	export const NVM_CD_FLAGS: string;
 	export const npm_package_dependencies_moment: string;
 	export const npm_package_devDependencies_typescript: string;
 	export const npm_package_devDependencies_prettier_plugin_svelte: string;
@@ -45,10 +46,10 @@ declare module '$env/static/private' {
 	export const npm_package_scripts_lint: string;
 	export const npm_config_init_license: string;
 	export const TERM_PROGRAM_VERSION: string;
+	export const VSCODE_PYTHON_AUTOACTIVATE_GUARD: string;
 	export const npm_package_dependencies_daisyui: string;
 	export const npm_package_scripts_dev: string;
 	export const MallocNanoZone: string;
-	export const ORIGINAL_XDG_CURRENT_DESKTOP: string;
 	export const ZDOTDIR: string;
 	export const npm_package_dependencies__tsconfig_svelte: string;
 	export const npm_package_devDependencies_svelte_preprocess: string;
@@ -56,9 +57,11 @@ declare module '$env/static/private' {
 	export const npm_package_private: string;
 	export const npm_config_registry: string;
 	export const ZSH: string;
+	export const ENABLE_IDE_INTEGRATION: string;
 	export const npm_package_devDependencies_unplugin_icons: string;
 	export const npm_package_readmeFilename: string;
 	export const USER: string;
+	export const NVM_DIR: string;
 	export const npm_package_description: string;
 	export const LS_COLORS: string;
 	export const npm_package_license: string;
@@ -66,6 +69,7 @@ declare module '$env/static/private' {
 	export const npm_package_scripts_check_watch: string;
 	export const COMMAND_MODE: string;
 	export const SSH_AUTH_SOCK: string;
+	export const CLAUDE_CODE_SSE_PORT: string;
 	export const npm_package_dependencies_p5_svelte: string;
 	export const __CF_USER_TEXT_ENCODING: string;
 	export const VSCODE_PROFILE_INITIALIZED: string;
@@ -124,6 +128,7 @@ declare module '$env/static/private' {
 	export const npm_lifecycle_script: string;
 	export const npm_package_devDependencies__types_p5: string;
 	export const VSCODE_GIT_IPC_HANDLE: string;
+	export const NVM_BIN: string;
 	export const npm_config_version_git_sign: string;
 	export const npm_config_ignore_scripts: string;
 	export const npm_config_user_agent: string;
@@ -169,13 +174,14 @@ declare module '$env/static/public' {
  */
 declare module '$env/dynamic/private' {
 	export const env: {
-		MANPATH: string;
+		NVM_INC: string;
 		COREPACK_ROOT: string;
 		npm_package_devDependencies_prettier: string;
 		TERM_PROGRAM: string;
 		npm_package_devDependencies_eslint_plugin_svelte: string;
 		NODE: string;
 		INIT_CWD: string;
+		NVM_CD_FLAGS: string;
 		npm_package_dependencies_moment: string;
 		npm_package_devDependencies_typescript: string;
 		npm_package_devDependencies_prettier_plugin_svelte: string;
@@ -188,10 +194,10 @@ declare module '$env/dynamic/private' {
 		npm_package_scripts_lint: string;
 		npm_config_init_license: string;
 		TERM_PROGRAM_VERSION: string;
+		VSCODE_PYTHON_AUTOACTIVATE_GUARD: string;
 		npm_package_dependencies_daisyui: string;
 		npm_package_scripts_dev: string;
 		MallocNanoZone: string;
-		ORIGINAL_XDG_CURRENT_DESKTOP: string;
 		ZDOTDIR: string;
 		npm_package_dependencies__tsconfig_svelte: string;
 		npm_package_devDependencies_svelte_preprocess: string;
@@ -199,9 +205,11 @@ declare module '$env/dynamic/private' {
 		npm_package_private: string;
 		npm_config_registry: string;
 		ZSH: string;
+		ENABLE_IDE_INTEGRATION: string;
 		npm_package_devDependencies_unplugin_icons: string;
 		npm_package_readmeFilename: string;
 		USER: string;
+		NVM_DIR: string;
 		npm_package_description: string;
 		LS_COLORS: string;
 		npm_package_license: string;
@@ -209,6 +217,7 @@ declare module '$env/dynamic/private' {
 		npm_package_scripts_check_watch: string;
 		COMMAND_MODE: string;
 		SSH_AUTH_SOCK: string;
+		CLAUDE_CODE_SSE_PORT: string;
 		npm_package_dependencies_p5_svelte: string;
 		__CF_USER_TEXT_ENCODING: string;
 		VSCODE_PROFILE_INITIALIZED: string;
@@ -267,6 +276,7 @@ declare module '$env/dynamic/private' {
 		npm_lifecycle_script: string;
 		npm_package_devDependencies__types_p5: string;
 		VSCODE_GIT_IPC_HANDLE: string;
+		NVM_BIN: string;
 		npm_config_version_git_sign: string;
 		npm_config_ignore_scripts: string;
 		npm_config_user_agent: string;
