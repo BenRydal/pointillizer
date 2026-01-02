@@ -11,9 +11,12 @@
     let height = 400;
     let videoElement: p5.Element | null = null;
     let p5Instance: p5;
-    let tempControlClearScreen = false; // TODO: temporary way to clear the screen when videoPointillize button is pressed
-
     $: videoHtmlElement = videoElement ? (videoElement as any).elt : null;
+
+    // Clear screen when entering video pointillize mode
+    $: if ($drawingConfig.isVideoPointillize && p5Instance) {
+        p5Instance.background(255);
+    }
 
     onMount(() => {
         window.addEventListener("keydown", (e) => {
@@ -65,23 +68,16 @@
             if (videoElement) {
                 const currentImage = videoElement.get(); // Capture the frame
                 if ($drawingConfig.isVideoPointillize) {
-                    // TODO: This is a temp way to clear the screen when videoPointillize button is pressed
-                    if (!tempControlClearScreen) {
-                        p5.background(255);
-                        tempControlClearScreen = true;
-                    }
                     drawPointillizedImage(currentImage, 0, 1);
                     if ($drawingConfig.isRevealImage && p5Instance.mouseIsPressed) drawSpotLightImage(currentImage);
                 } else {
                     const { scaledWidth, scaledHeight } = getScaledImgDimensions(currentImage);
                     p5.image(currentImage, p5Instance.width / 2, p5Instance.height / 2, scaledWidth, scaledHeight);
-                    tempControlClearScreen = false;
                 }
             } else if ($drawingConfig.imageElement) {
                 const currentImage = $drawingConfig.imageElement;
                 drawPointillizedImage(currentImage, 0, 1);
                 if ($drawingConfig.isRevealImage && p5Instance.mouseIsPressed) drawSpotLightImage(currentImage);
-                tempControlClearScreen = false;
             }
         };
 
