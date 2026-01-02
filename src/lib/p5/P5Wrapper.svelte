@@ -4,6 +4,8 @@
     import { onMount } from "svelte";
     import { drawingConfig } from "../stores/drawingConfig";
     import { setupVideo } from "./features/video";
+    import { getScaledImgDimensions, getScaledXAndY } from "./utils/scaling";
+    import { drawShape } from "./utils/shapes";
     import VideoControls from "../components/video/VideoControls.svelte";
 
     let containerDiv: HTMLDivElement;
@@ -71,7 +73,8 @@
                     drawPointillizedImage(currentImage, 0, 1);
                     if ($drawingConfig.isRevealImage && p5Instance.mouseIsPressed) drawSpotLightImage(currentImage);
                 } else {
-                    const { scaledWidth, scaledHeight } = getScaledImgDimensions(currentImage);
+                    const canvas = { width: p5Instance.width, height: p5Instance.height };
+                    const { scaledWidth, scaledHeight } = getScaledImgDimensions(currentImage, canvas);
                     p5.image(currentImage, p5Instance.width / 2, p5Instance.height / 2, scaledWidth, scaledHeight);
                 }
             } else if ($drawingConfig.imageElement) {
@@ -82,7 +85,8 @@
         };
 
         const drawSpotLightImage = (img: p5.Image) => {
-            const { scaledWidth, scaledHeight } = getScaledImgDimensions(img);
+            const canvas = { width: p5Instance.width, height: p5Instance.height };
+            const { scaledWidth, scaledHeight } = getScaledImgDimensions(img, canvas);
             p5Instance.drawingContext.save();
             p5Instance.drawingContext.beginPath();
             p5Instance.drawingContext.arc(p5Instance.mouseX, p5Instance.mouseY, $drawingConfig.highlightSize, 0, Math.PI * 2);
@@ -103,8 +107,9 @@
         };
 
         const drawPointillizedImage = (currentImage: p5.Image, index: number, totalImages: number, isFrameView: boolean = false) => {
-            const { scaledWidth, scaledHeight } = getScaledImgDimensions(currentImage, isFrameView, totalImages);
-            const { x, y } = getScaledXAndY(currentImage, index, totalImages);
+            const canvas = { width: p5Instance.width, height: p5Instance.height };
+            const { scaledWidth, scaledHeight } = getScaledImgDimensions(currentImage, canvas, isFrameView, totalImages);
+            const { x, y } = getScaledXAndY(canvas, index, totalImages);
 
             // Load pixels once before the loop for better performance
             currentImage.loadPixels();
@@ -123,51 +128,16 @@
                 // Map pixel position to screen space
                 const xPos = p5Instance.map(pixelXPos, 0, currentImage.width, x - scaledWidth / 2, x + scaledWidth / 2);
                 const yPos = p5Instance.map(pixelYPos, 0, currentImage.height, y - scaledHeight / 2, y + scaledHeight / 2);
-                const size = $drawingConfig.dotSize;
-                p5Instance.fill(pixelColor);
-                p5Instance.noStroke();
 
-                switch ($drawingConfig.shape) {
-                    case "circle":
-                        p5Instance.circle(xPos, yPos, size);
-                        break;
-                    case "circleOutlined":
-                        p5Instance.stroke(0);
-                        p5Instance.circle(xPos, yPos, size);
-                        break;
-                    case "square":
-                        p5Instance.rect(xPos, yPos, size, size);
-                        break;
-                    case "squareOutlined":
-                        p5Instance.stroke(0);
-                        p5Instance.rect(xPos, yPos, size, size);
-                        break;
-                    case "plus":
-                        const plusThickness = size / 4;
-                        const plusLength = size;
-                        p5Instance.rect(xPos, yPos, plusThickness, plusLength); // vertical line
-                        p5Instance.rect(xPos, yPos, plusLength, plusThickness); // horizontal line
-                        break;
-                    case "slash":
-                        const slashLength = size;
-                        const slashThickness = size / 4;
-                        p5Instance.push();
-                        p5Instance.translate(xPos, yPos);
-                        p5Instance.rotate(-Math.PI / 4); // rotate -45 degrees for slash
-                        p5Instance.rect(0, 0, slashLength, slashThickness);
-                        p5Instance.pop();
-                        break;
-                    default:
-                        p5Instance.circle(xPos, yPos, size);
-                        break;
-                }
+                drawShape(p5Instance, $drawingConfig.shape, xPos, yPos, $drawingConfig.dotSize, pixelColor);
             }
         };
     };
 
     const drawImageOutlineBlack = (currentImage: p5.Image, index: number, totalImages: number, isFrameView: boolean = false) => {
-        const { scaledWidth, scaledHeight } = getScaledImgDimensions(currentImage, isFrameView, totalImages);
-        const { x, y } = getScaledXAndY(currentImage, index, totalImages);
+        const canvas = { width: p5Instance.width, height: p5Instance.height };
+        const { scaledWidth, scaledHeight } = getScaledImgDimensions(currentImage, canvas, isFrameView, totalImages);
+        const { x, y } = getScaledXAndY(canvas, index, totalImages);
 
         // Draw a black box around the image
         p5Instance.noFill(); // No fill, just an outline
@@ -183,58 +153,6 @@
         p5Instance.noStroke();
         p5Instance.rectMode(p5Instance.CENTER); // reset
     };
-
-    // Get the scaled dimensions of an image, considering grid layout
-    export function getScaledImgDimensions(img: p5.Image, useGridLayout = false, totalImages = 1) {
-        let scaledWidth, scaledHeight;
-        let imgAspectRatio = img.width / img.height; // Image's aspect ratio
-        let screenAspectRatio = p5Instance.width / p5Instance.height; // Screen's aspect ratio
-
-        if (!useGridLayout || totalImages === 1) {
-            // 🔹 Original single-image scaling
-            if (imgAspectRatio > screenAspectRatio) {
-                scaledWidth = p5Instance.width;
-                scaledHeight = p5Instance.width / imgAspectRatio;
-            } else {
-                scaledWidth = p5Instance.height * imgAspectRatio;
-                scaledHeight = p5Instance.height;
-            }
-        } else {
-            // 🔹 Grid layout
-            const cols = Math.ceil(Math.sqrt(totalImages));
-            const rows = Math.ceil(totalImages / cols);
-
-            let maxImgWidth = (p5Instance.width - (cols - 1) * 20) / cols; // Spacing
-            let maxImgHeight = (p5Instance.height - (rows - 1) * 20) / rows;
-
-            let scaleFactor = Math.min(maxImgWidth / img.width, maxImgHeight / img.height);
-            scaledWidth = img.width * scaleFactor;
-            scaledHeight = img.height * scaleFactor;
-        }
-
-        return { scaledWidth, scaledHeight };
-    }
-
-    // Get the x, y positioning for each image, based on its index and grid layout
-    export function getScaledXAndY(img: p5.Image, index: number, totalImages: number) {
-        // Grid layout calculation (based on total number of images)
-        let cols = Math.ceil(Math.sqrt(totalImages));
-        let rows = Math.ceil(totalImages / cols);
-
-        const spacing = 20;
-        let maxImgWidth = (p5Instance.width - (cols - 1) * spacing) / cols; // Adjust width based on spacing
-        let maxImgHeight = (p5Instance.height - (rows - 1) * spacing) / rows; // Adjust height based on spacing
-
-        // Calculate the column and row index for the current image
-        let colIndex = index % cols;
-        let rowIndex = Math.floor(index / cols);
-
-        // Calculate x, y for positioning in grid (taking spacing into account)
-        let x = colIndex * (maxImgWidth + spacing) + maxImgWidth / 2;
-        let y = rowIndex * (maxImgHeight + spacing) + maxImgHeight / 2;
-
-        return { x, y };
-    }
 
     export function appendToImageFrameArray() {
         const currentImage = videoElement?.get() || $drawingConfig.imageElement;
@@ -283,10 +201,11 @@
     export function drawFrameImages() {
         const images = $drawingConfig.imageFrameArray;
         if (images && images.length > 0) {
+            const canvas = { width: p5Instance.width, height: p5Instance.height };
             const totalImages = images.length;
             images.forEach((img, index) => {
-                const { scaledWidth, scaledHeight } = getScaledImgDimensions(img, true, totalImages);
-                const { x, y } = getScaledXAndY(img, index, totalImages);
+                const { scaledWidth, scaledHeight } = getScaledImgDimensions(img, canvas, true, totalImages);
+                const { x, y } = getScaledXAndY(canvas, index, totalImages);
                 p5Instance.image(img, x, y, scaledWidth, scaledHeight);
             });
         }
@@ -295,7 +214,8 @@
     export function drawSingleImage() {
         const currentImage = videoElement?.get() || $drawingConfig.imageElement;
         if (currentImage) {
-            const { scaledWidth, scaledHeight } = getScaledImgDimensions(currentImage);
+            const canvas = { width: p5Instance.width, height: p5Instance.height };
+            const { scaledWidth, scaledHeight } = getScaledImgDimensions(currentImage, canvas);
             p5Instance.image(currentImage, p5Instance.width / 2, p5Instance.height / 2, scaledWidth, scaledHeight);
         }
     }
