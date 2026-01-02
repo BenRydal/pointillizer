@@ -243,9 +243,18 @@
     export function appendToImageFrameArray() {
         const currentImage = videoElement?.get() || $drawingConfig.imageElement;
         if (!currentImage) return;
+
+        // Create a copy and downsample to max 1024px for memory efficiency
+        const THUMBNAIL_MAX = 1024;
+        const frameImage = currentImage.get(); // create a copy
+        if (frameImage.width > THUMBNAIL_MAX || frameImage.height > THUMBNAIL_MAX) {
+            const scale = THUMBNAIL_MAX / Math.max(frameImage.width, frameImage.height);
+            frameImage.resize(Math.floor(frameImage.width * scale), Math.floor(frameImage.height * scale));
+        }
+
         drawingConfig.update((state) => ({
             ...state,
-            imageFrameArray: [...(state.imageFrameArray || []), currentImage],
+            imageFrameArray: [...(state.imageFrameArray || []), frameImage],
         }));
         if ($drawingConfig.isFrameView) resetAnimation();
     }
