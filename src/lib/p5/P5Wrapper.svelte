@@ -336,6 +336,12 @@
         p5Instance.loadImage(
             imagePath,
             (p5Img: p5.Image) => {
+                // Downsample large images to max 2048px for better performance
+                const MAX_DIMENSION = 2048;
+                if (p5Img.width > MAX_DIMENSION || p5Img.height > MAX_DIMENSION) {
+                    const scale = MAX_DIMENSION / Math.max(p5Img.width, p5Img.height);
+                    p5Img.resize(Math.floor(p5Img.width * scale), Math.floor(p5Img.height * scale));
+                }
                 drawingConfig.update((state) => ({
                     ...state,
                     imageElement: p5Img,
