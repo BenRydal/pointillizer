@@ -23,9 +23,7 @@ export function setupVideo(p5: p5) {
         }, 50);
 
         p5Vid.elt.addEventListener("loadeddata", () => {
-            if (p5.draw) {
-                p5.redraw();
-            }
+            p5.redraw();
 
             let frameCount = 0;
             const tempDraw = () => {

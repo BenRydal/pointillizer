@@ -1,5 +1,7 @@
 import type p5 from "p5";
 import { drawingConfig } from "../../stores/drawingConfig";
+// Import type extensions for p5.MediaElement
+import "./types";
 
 const MAX_IMAGE_DIMENSION = 2048;
 
@@ -40,15 +42,15 @@ export function clearImage(): void {
 /**
  * Clean up a video element and return null
  */
-export function cleanupVideoElement(videoElement: p5.Element | null): null {
+export function cleanupVideoElement(videoElement: p5.MediaElement | null): null {
     if (videoElement) {
         try {
-            const elt = (videoElement as any).elt;
+            const elt = videoElement.elt as HTMLVideoElement;
             if (elt) {
                 elt.pause();
                 elt.currentTime = 0;
             }
-            (videoElement as any).remove();
+            videoElement.remove();
         } catch {
             // Ignore cleanup errors
         }

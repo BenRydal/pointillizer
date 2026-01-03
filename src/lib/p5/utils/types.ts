@@ -1,4 +1,18 @@
+import type p5 from "p5";
 import type { ShapeType } from "../../stores/drawingConfig";
+
+/**
+ * Extend p5.MediaElement to include the get() method that exists at runtime
+ * but is missing from @types/p5
+ */
+declare module "p5" {
+    interface MediaElement {
+        /** Get the current frame as a p5.Image */
+        get(): p5.Image;
+        /** Remove the element from the DOM */
+        remove(): void;
+    }
+}
 
 export interface CanvasDimensions {
     width: number;

@@ -13,15 +13,17 @@
     import { getScaledImgDimensions } from "./utils/scaling";
     import { appendFrame, clearLastFrame, clearAllFrames, drawFrameImages } from "./utils/frames";
     import { loadAndSetImage, clearImage, cleanupVideoElement, resetVideoPlayback } from "./utils/media";
+    // Import type extensions for p5.MediaElement
+    import "./utils/types";
 
     // State
     let containerDiv: HTMLDivElement;
     let width = 800;
     let height = 400;
-    let videoElement: p5.Element | null = null;
+    let videoElement: p5.MediaElement | null = null;
     let p5Instance: p5;
 
-    $: videoHtmlElement = videoElement ? (videoElement as any).elt : null;
+    $: videoHtmlElement = videoElement ? (videoElement.elt as HTMLVideoElement) : null;
 
     // Clear screen when entering video pointillize mode
     $: if ($drawingConfig.isVideoPointillize && p5Instance) {
@@ -129,7 +131,7 @@
         videoElement = setupP5Video(video);
 
         if (videoElement) {
-            (videoElement as any).elt.loop = false;
+            (videoElement.elt as HTMLVideoElement).loop = false;
             p5Instance?.redraw();
             resetVideo();
         }
