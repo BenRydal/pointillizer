@@ -1,62 +1,43 @@
 import type p5 from "p5";
 import { drawingConfig } from "../../stores/drawingConfig";
 
-export function setupVideo(p5: p5) {
-    const setVideo = (video: HTMLVideoElement) => {
-        const p5Vid = p5.createVideo([video.src]);
-        const videoElt = p5Vid.elt as HTMLVideoElement;
+export function createP5Video(p5: p5, videoSrc: string): p5.MediaElement {
+    const p5Vid = p5.createVideo([videoSrc]);
+    const videoElt = p5Vid.elt as HTMLVideoElement;
 
-        // Ensure all properties are set correctly
-        videoElt.loop = false;
-        videoElt.currentTime = 0;
+    // Configure video element
+    videoElt.loop = false;
+    videoElt.currentTime = 0;
+    videoElt.load();
 
-        // Force load to trigger proper timeline setup
-        videoElt.load();
+    // Set a small initial time to show the first frame
+    setTimeout(() => {
+        try {
+            videoElt.currentTime = 0.1;
+        } catch (e) {
+            console.warn("Could not set initial currentTime", e);
+        }
+    }, 50);
 
-        // Set a small initial time to show the first frame
-        setTimeout(() => {
-            try {
-                videoElt.currentTime = 0.1;
-            } catch (e) {
-                console.warn("Could not set initial currentTime", e);
-            }
-        }, 50);
-
-        p5Vid.elt.addEventListener("loadeddata", () => {
+    // Trigger redraws when video loads
+    videoElt.addEventListener("loadeddata", () => {
+        p5.redraw();
+        let frameCount = 0;
+        const redrawFrames = () => {
+            frameCount++;
             p5.redraw();
+            if (frameCount < 3) requestAnimationFrame(redrawFrames);
+        };
+        requestAnimationFrame(redrawFrames);
+    });
 
-            let frameCount = 0;
-            const tempDraw = () => {
-                frameCount++;
-                p5.redraw();
-                if (frameCount < 3) {
-                    requestAnimationFrame(tempDraw);
-                }
-            };
-            requestAnimationFrame(tempDraw);
-        });
+    p5Vid.hide();
+    p5Vid.volume(0);
 
-        p5Vid.hide();
-        p5Vid.volume(0);
+    // Sync video state with store
+    videoElt.onplay = () => drawingConfig.update((s) => ({ ...s, isVideoPlaying: true }));
+    videoElt.onpause = () => drawingConfig.update((s) => ({ ...s, isVideoPlaying: false }));
+    videoElt.onended = () => drawingConfig.update((s) => ({ ...s, isVideoPlaying: false }));
 
-        p5Vid.elt.onplay = () => drawingConfig.update((state) => ({ ...state, isVideoPlaying: true }));
-
-        p5Vid.elt.onpause = () =>
-            drawingConfig.update((state) => ({
-                ...state,
-                isVideoPlaying: false,
-            }));
-
-        p5Vid.elt.onended = () =>
-            drawingConfig.update((state) => ({
-                ...state,
-                isVideoPlaying: false,
-            }));
-
-        return p5Vid;
-    };
-
-    return {
-        setVideo,
-    };
+    return p5Vid;
 }

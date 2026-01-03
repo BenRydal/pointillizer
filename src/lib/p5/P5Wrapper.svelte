@@ -3,7 +3,7 @@
     import type p5 from "p5";
     import { onMount } from "svelte";
     import { drawingConfig } from "../stores/drawingConfig";
-    import { setupVideo } from "./features/video";
+    import { createP5Video } from "./features/video";
     import VideoControls from "../components/video/VideoControls.svelte";
 
     // Utils
@@ -125,16 +125,9 @@
     export function setVideo(video: HTMLVideoElement) {
         removeCurImage();
         removeCurVideo();
-        video.loop = false;
-
-        const { setVideo: setupP5Video } = setupVideo(p5Instance);
-        videoElement = setupP5Video(video);
-
-        if (videoElement) {
-            (videoElement.elt as HTMLVideoElement).loop = false;
-            p5Instance?.redraw();
-            resetVideo();
-        }
+        videoElement = createP5Video(p5Instance, video.src);
+        p5Instance?.redraw();
+        resetVideo();
     }
 
     export function setImage(path: string) {
