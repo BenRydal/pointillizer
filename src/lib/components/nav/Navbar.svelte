@@ -1,5 +1,6 @@
 <script lang="ts">
     import IconHelp from "~icons/material-symbols/help-outline";
+    import IconMenu from "~icons/material-symbols/menu";
     import IconSettings from "~icons/material-symbols/settings";
     import IconLayoutGrid from "~icons/material-symbols/grid-view";
     import IconUpload from "~icons/material-symbols/upload";
@@ -37,6 +38,17 @@
         { name: "squareOutlined", icon: IconSquareOutlined },
         { name: "plus", icon: IconPlus },
         { name: "slash", icon: IconSlash },
+    ];
+
+    const EXAMPLES = [
+        { id: "example-1", name: "Kindergarten Activity" },
+        { id: "example-2", name: "Museum Exhibit" },
+        { id: "example-3", name: "Napoleon's March" },
+        { id: "example-4", name: "Ali vs. Sonny Liston" },
+        { id: "example-5", name: "Nagasaki Mushroom Cloud" },
+        { id: "example-6", name: "Pillars of Creation" },
+        { id: "example-7", name: "Migrant Mother" },
+        { id: "example-8", name: "Horse in Motion" },
     ];
 
     export let onFilesSelected: (files: File[]) => void;
@@ -79,13 +91,114 @@
             isRevealImage: !state.isRevealImage,
         }));
     }
+
+    function togglePause() {
+        pauseIcon = !pauseIcon;
+        onPause();
+    }
 </script>
 
 <div class="navbar bg-base-100 h-16">
     <div class="flex-1">
         <a class="btn btn-ghost text-xl" href="https://pointillizer.org">Pointillizer</a>
     </div>
-    <div class="flex justify-end items-center gap-2">
+
+    <!-- MOBILE MENU -->
+    <div class="dropdown dropdown-end lg:hidden">
+        <div tabindex="0" role="button" class="btn btn-ghost">
+            <IconMenu class="w-6 h-6" />
+        </div>
+        <ul tabindex="0" role="menu" class="dropdown-content menu bg-base-100 rounded-box z-[1] w-64 p-2 shadow mt-4">
+            <li><button on:click={() => uploadModal.open()}><IconUpload class="w-5 h-5" /> Load Files</button></li>
+            <li>
+                <details>
+                    <summary><IconDatabase class="w-5 h-5" /> Examples</summary>
+                    <ul>
+                        {#each EXAMPLES as example}
+                            <li><button on:click={() => onSelectExample(example.id)}>{example.name}</button></li>
+                        {/each}
+                    </ul>
+                </details>
+            </li>
+            <div class="divider my-1"></div>
+            <li>
+                <button on:click={togglePause}>
+                    {#if pauseIcon}<IconPause class="w-5 h-5" /> Pause{:else}<IconPlayArrow class="w-5 h-5" /> Play{/if}
+                </button>
+            </li>
+            <li><button on:click={onReset}><IconRefresh class="w-5 h-5" /> Reset</button></li>
+            <li><button on:click={onResolve}><IconImage class="w-5 h-5" /> Reveal</button></li>
+            <li><button on:click={toggleReveal}><IconImageSearch class="w-5 h-5" /> Highlight</button></li>
+            <li>
+                <details>
+                    <summary
+                        ><IconSettings class="w-5 h-5" /> Settings ({$drawingConfig.animationSpeed}x · {$drawingConfig.dotSize}px)</summary
+                    >
+                    <ul class="p-2">
+                        <li class="menu-title">Animation Speed: {$drawingConfig.animationSpeed}x</li>
+                        <li>
+                            <input
+                                type="range"
+                                min="1"
+                                max="100"
+                                bind:value={$drawingConfig.animationSpeed}
+                                class="range range-sm w-full"
+                            />
+                        </li>
+                        <li class="menu-title">Dot Size: {$drawingConfig.dotSize}px</li>
+                        <li>
+                            <input
+                                type="range"
+                                min="1"
+                                max="50"
+                                bind:value={$drawingConfig.dotSize}
+                                class="range range-sm w-full"
+                            />
+                        </li>
+                        <li class="menu-title">Highlight Size: {$drawingConfig.highlightSize}px</li>
+                        <li>
+                            <input
+                                type="range"
+                                min="10"
+                                max="100"
+                                bind:value={$drawingConfig.highlightSize}
+                                class="range range-sm w-full"
+                            />
+                        </li>
+                        <li class="menu-title mt-2">Shape</li>
+                        <li class="flex gap-1 flex-wrap">
+                            {#each shapeOptions as shape}
+                                <button
+                                    class={`btn btn-sm btn-ghost p-1 ${$drawingConfig.shape === shape.name ? "bg-primary text-primary-content" : ""}`}
+                                    on:click={() => drawingConfig.update((c) => ({ ...c, shape: shape.name }))}
+                                >
+                                    <svelte:component this={shape.icon} class="w-5 h-5" />
+                                </button>
+                            {/each}
+                        </li>
+                    </ul>
+                </details>
+            </li>
+            <div class="divider my-1"></div>
+            <li>
+                <button on:click={toggleFrameView}
+                    ><IconLayoutGrid class="w-5 h-5" /> {frameViewIcon ? "Hide" : "Show"} Frame View</button
+                >
+            </li>
+            <li><button on:click={onSaveFrame}><IconSave class="w-5 h-5" /> Save Frame</button></li>
+            <li>
+                <button on:click={onClearAllFrames}
+                    ><IconDeleteForeverOutline class="w-5 h-5" /> Clear All Frames</button
+                >
+            </li>
+            <div class="divider my-1"></div>
+            <li><button on:click={onDownload}><IconDownload class="w-5 h-5" /> Download</button></li>
+            <li><button on:click={openHelpModal}><IconHelp class="w-5 h-5" /> Help</button></li>
+        </ul>
+    </div>
+
+    <!-- DESKTOP NAV -->
+    <div class="hidden lg:flex justify-end items-center gap-2">
         <!-- IMPORT GROUP -->
         <button class="btn btn-ghost gap-2" on:click={() => uploadModal.open()}>
             <IconUpload class="w-5 h-5" />
@@ -102,14 +215,9 @@
                 role="menu"
                 class="dropdown-content menu bg-base-100 rounded-box z-[1] w-56 p-2 shadow mt-4"
             >
-                <li><button on:click={() => onSelectExample("example-1")}>Kindergarten Activity</button></li>
-                <li><button on:click={() => onSelectExample("example-2")}>Museum Exhibit</button></li>
-                <li><button on:click={() => onSelectExample("example-3")}>Napoleon's March</button></li>
-                <li><button on:click={() => onSelectExample("example-4")}>Ali vs. Sonny Liston</button></li>
-                <li><button on:click={() => onSelectExample("example-5")}>Nagasaki Mushroom Cloud</button></li>
-                <li><button on:click={() => onSelectExample("example-6")}>Pillars of Creation</button></li>
-                <li><button on:click={() => onSelectExample("example-7")}>Migrant Mother</button></li>
-                <li><button on:click={() => onSelectExample("example-8")}>Horse in Motion</button></li>
+                {#each EXAMPLES as example}
+                    <li><button on:click={() => onSelectExample(example.id)}>{example.name}</button></li>
+                {/each}
             </ul>
         </div>
 
@@ -118,10 +226,7 @@
         <!-- PLAYBACK GROUP -->
         <button
             class={`btn btn-ghost transition-colors duration-200 ${!pauseIcon ? ACTIVE_HIGHLIGHT : ""}`}
-            on:click={() => {
-                pauseIcon = !pauseIcon;
-                onPause();
-            }}
+            on:click={togglePause}
             title={pauseIcon ? "Pause animation" : "Resume animation"}
         >
             {#if pauseIcon}
@@ -158,51 +263,38 @@
                 role="menu"
                 class="dropdown-content menu bg-base-100 rounded-box z-[1] w-80 p-4 shadow mt-4"
             >
-                <!-- Animation Speed Slider -->
                 <label class="label cursor-pointer flex-col items-start gap-2 w-full">
-                    <span class="label-text w-full">Animation Speed: {$drawingConfig.animationSpeed} x</span>
+                    <span class="label-text w-full">Animation Speed: {$drawingConfig.animationSpeed}x</span>
                     <input
                         type="range"
                         min="1"
                         max="100"
-                        step="1"
                         bind:value={$drawingConfig.animationSpeed}
                         class="range range-sm w-full"
-                        on:input={(e) =>
-                            drawingConfig.update((c) => ({ ...c, animationSpeed: parseInt(e.currentTarget.value) }))}
                     />
                 </label>
 
-                <!-- Dot Size Slider -->
                 <label class="label cursor-pointer flex-col items-start gap-2 w-full">
-                    <span class="label-text w-full">Dot Size: {$drawingConfig.dotSize} px</span>
+                    <span class="label-text w-full">Dot Size: {$drawingConfig.dotSize}px</span>
                     <input
                         type="range"
                         min="1"
                         max="50"
-                        step="1"
                         bind:value={$drawingConfig.dotSize}
                         class="range range-sm w-full"
-                        on:input={(e) =>
-                            drawingConfig.update((c) => ({ ...c, dotSize: parseInt(e.currentTarget.value) }))}
                     />
                 </label>
 
-                <!-- Divider line -->
                 <div class="divider my-2"></div>
 
-                <!-- Magnify Size Slider -->
                 <label class="label cursor-pointer flex-col items-start gap-2 w-full">
-                    <span class="label-text w-full">Highlight Size: {$drawingConfig.highlightSize} px</span>
+                    <span class="label-text w-full">Highlight Size: {$drawingConfig.highlightSize}px</span>
                     <input
                         type="range"
                         min="10"
                         max="100"
-                        step="1"
                         bind:value={$drawingConfig.highlightSize}
                         class="range range-sm w-full"
-                        on:input={(e) =>
-                            drawingConfig.update((c) => ({ ...c, highlightSize: parseInt(e.currentTarget.value) }))}
                     />
                 </label>
 
