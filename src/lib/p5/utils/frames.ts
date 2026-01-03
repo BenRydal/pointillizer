@@ -37,16 +37,6 @@ export function appendFrame(image: p5.Image | null, onComplete?: () => void): vo
 }
 
 /**
- * Remove the last frame
- */
-export function clearLastFrame(): void {
-    drawingConfig.update((state) => ({
-        ...state,
-        imageFrameArray: state.imageFrameArray.slice(0, -1),
-    }));
-}
-
-/**
  * Delete a frame at a specific index
  */
 export function deleteFrameAtIndex(index: number): void {

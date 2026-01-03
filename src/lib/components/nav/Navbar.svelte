@@ -11,7 +11,6 @@
     import IconVisibility from "~icons/material-symbols/visibility";
     import IconVisibilityOff from "~icons/material-symbols/visibility-off";
     import IconSave from "~icons/material-symbols/save";
-    import IconDeleteOutline from "~icons/material-symbols/delete-outline";
     import IconDeleteForeverOutline from "~icons/material-symbols/delete-forever-outline";
     import IconPlayCircle from "~icons/material-symbols/play-circle";
     import IconKeyboard from "~icons/material-symbols/keyboard";
@@ -47,7 +46,6 @@
     export let onPause: () => void;
     export let onSaveFrame: () => void;
     export let onClearAllFrames: () => void;
-    export let onClearLastFrame: () => void;
 
     let pauseIcon = true;
     $: imageFrameCount = $drawingConfig.imageFrameArray?.length || 0;
@@ -200,12 +198,6 @@
                     <button on:click={onSaveFrame}>
                         <IconSave class="w-5 h-5" />
                         Save Frame
-                    </button>
-                </li>
-                <li>
-                    <button on:click={onClearLastFrame}>
-                        <IconDeleteOutline class="w-5 h-5" />
-                        Clear Last Frame
                     </button>
                 </li>
                 <li>

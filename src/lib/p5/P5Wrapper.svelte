@@ -11,7 +11,7 @@
     import { setupCanvas, resetCanvas, toggleLoop } from "./utils/canvas";
     import { drawPointillizedImage, drawSpotLightImage, drawImageOutline, drawSingleImage, drawFrameDeleteButtons } from "./utils/drawing";
     import { getScaledImgDimensions } from "./utils/scaling";
-    import { appendFrame, clearLastFrame, clearAllFrames, deleteFrameAtIndex, drawFrameImages, getClickedDeleteButtonIndex } from "./utils/frames";
+    import { appendFrame, clearAllFrames, deleteFrameAtIndex, drawFrameImages, getClickedDeleteButtonIndex } from "./utils/frames";
     import { loadAndSetImage, clearImage, cleanupVideoElement, resetVideoPlayback } from "./utils/media";
     // Import type extensions for p5.MediaElement
     import "./utils/types";
@@ -118,7 +118,6 @@
         appendFrame(image, () => resetCanvas(p5Instance));
     }
 
-    export const clearLastImageFrame = clearLastFrame;
     export const clearImageFrameArray = clearAllFrames;
 
     export function resolveImage() {
