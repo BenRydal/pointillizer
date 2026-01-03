@@ -12,7 +12,7 @@
     import { drawPointillizedImage, drawSpotLightImage, drawImageOutline, drawSingleImage, drawFrameDeleteButtons } from "./utils/drawing";
     import { getScaledImgDimensions } from "./utils/scaling";
     import { appendFrame, clearAllFrames, deleteFrameAtIndex, drawFrameImages, getClickedDeleteButtonIndex } from "./utils/frames";
-    import { loadAndSetImage, clearImage, cleanupVideoElement, resetVideoPlayback } from "./utils/media";
+    import { loadAndSetImage, loadAndAddToFrameArray, clearImage, cleanupVideoElement, resetVideoPlayback } from "./utils/media";
     // Import type extensions for p5.MediaElement
     import "./utils/types";
 
@@ -148,6 +148,10 @@
     export function setImage(path: string) {
         removeCurVideo();
         loadAndSetImage(p5Instance, path, () => resetCanvas(p5Instance));
+    }
+
+    export function addImageToFrameArray(path: string) {
+        loadAndAddToFrameArray(p5Instance, path);
     }
 
     export function resetVideo() {

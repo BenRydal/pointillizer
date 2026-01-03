@@ -33,6 +33,40 @@ export function loadAndSetImage(p: p5, path: string, onSuccess: () => void): voi
     );
 }
 
+const THUMBNAIL_MAX = 1024;
+
+/**
+ * Create a downsampled thumbnail copy of an image
+ */
+export function createThumbnail(img: p5.Image): p5.Image {
+    const copy = img.get();
+    if (copy.width > THUMBNAIL_MAX || copy.height > THUMBNAIL_MAX) {
+        const scale = THUMBNAIL_MAX / Math.max(copy.width, copy.height);
+        copy.resize(Math.floor(copy.width * scale), Math.floor(copy.height * scale));
+    }
+    return copy;
+}
+
+/**
+ * Load an image and add it directly to the frame array
+ */
+export function loadAndAddToFrameArray(p: p5, path: string): void {
+    p.loadImage(
+        path,
+        (img: p5.Image) => {
+            downsampleImage(img);
+            const thumbnail = createThumbnail(img);
+            drawingConfig.update((state) => ({
+                ...state,
+                imageFrameArray: [...state.imageFrameArray, thumbnail],
+            }));
+        },
+        () => {
+            toastStore.error("Error loading image. Please use a valid PNG or JPG file.");
+        }
+    );
+}
+
 /**
  * Clear the current image
  */

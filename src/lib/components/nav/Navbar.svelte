@@ -25,7 +25,7 @@
 
     import { onMount } from "svelte";
     import { drawingConfig, type ShapeType } from "$lib/stores/drawingConfig";
-    import { toastStore } from "$lib/stores/toastStore";
+    import UploadModal from "$lib/components/upload/UploadModal.svelte";
 
     const ACTIVE_HIGHLIGHT = "bg-blue-200 text-blue-800 hover:bg-blue-300 focus:bg-blue-200 active:bg-blue-300";
 
@@ -38,8 +38,7 @@
         { name: "slash", icon: IconSlash },
     ];
 
-    export let onImageUpload: (event: Event) => void;
-    export let onVideoUpload: (event: Event) => void;
+    export let onFilesSelected: (files: File[]) => void;
     export let onSelectExample: (option: string) => void;
     export let onResolve: () => void;
     export let onReset: () => void;
@@ -48,6 +47,7 @@
     export let onClearAllFrames: () => void;
 
     let pauseIcon = true;
+    let uploadModal: UploadModal;
     $: imageFrameCount = $drawingConfig.imageFrameArray?.length || 0;
     $: isRevealing = $drawingConfig.isRevealImage || false;
     $: frameViewIcon = $drawingConfig.isFrameView || false;
@@ -55,21 +55,6 @@
     onMount(() => {
         openHelpModal();
     });
-
-    function handleFileUpload(event: Event) {
-        const file = (event.target as HTMLInputElement).files?.[0];
-        if (!file) return;
-
-        if (file.type.startsWith("video/")) {
-            onVideoUpload(event);
-        } else if (file.type.startsWith("image/")) {
-            onImageUpload(event);
-        } else {
-            toastStore.error("Please upload a video or image file.");
-        }
-
-        (event.target as HTMLInputElement).value = "";
-    }
 
     function openHelpModal() {
         const modal = document.getElementById("help_modal");
@@ -210,11 +195,10 @@
         </div>
 
         <!-- File Upload -->
-        <label class="btn btn-ghost gap-2">
+        <button class="btn btn-ghost gap-2" on:click={() => uploadModal.open()}>
             <IconUpload class="w-5 h-5" />
-            Load File
-            <input type="file" class="hidden" accept="video/*,image/*" on:change={handleFileUpload} />
-        </label>
+            Load Files
+        </button>
 
         <!-- Example Data Dropdown -->
         <div class="dropdown dropdown-end">
@@ -332,3 +316,5 @@
         <button>close</button>
     </form>
 </dialog>
+
+<UploadModal bind:this={uploadModal} {onFilesSelected} />
