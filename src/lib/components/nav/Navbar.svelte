@@ -107,7 +107,11 @@
             <IconRefresh class="w-5 h-5" />
         </button>
 
-        <button class={`btn btn-ghost ${isRevealing ? ACTIVE_HIGHLIGHT : ""}`} on:click={toggleReveal} title={isRevealing ? "Hide reveal view" : "Highlight image"}>
+        <button
+            class={`btn btn-ghost ${isRevealing ? ACTIVE_HIGHLIGHT : ""}`}
+            on:click={toggleReveal}
+            title={isRevealing ? "Hide reveal view" : "Highlight image"}
+        >
             <IconImageSearch class="w-5 h-5" />
         </button>
 
@@ -117,17 +121,39 @@
                 <IconSettings class="w-5 h-5" />
                 Settings
             </div>
-            <ul tabindex="0" role="menu" class="dropdown-content menu bg-base-100 rounded-box z-[1] w-80 p-4 shadow mt-4">
+            <ul
+                tabindex="0"
+                role="menu"
+                class="dropdown-content menu bg-base-100 rounded-box z-[1] w-80 p-4 shadow mt-4"
+            >
                 <!-- Animation Speed Slider -->
                 <label class="label cursor-pointer flex-col items-start gap-2 w-full">
                     <span class="label-text w-full">Animation Speed: {$drawingConfig.animationSpeed} x</span>
-                    <input type="range" min="1" max="100" step="1" bind:value={$drawingConfig.animationSpeed} class="range range-sm w-full" on:input={(e) => drawingConfig.update((c) => ({ ...c, animationSpeed: parseInt(e.currentTarget.value) }))} />
+                    <input
+                        type="range"
+                        min="1"
+                        max="100"
+                        step="1"
+                        bind:value={$drawingConfig.animationSpeed}
+                        class="range range-sm w-full"
+                        on:input={(e) =>
+                            drawingConfig.update((c) => ({ ...c, animationSpeed: parseInt(e.currentTarget.value) }))}
+                    />
                 </label>
 
                 <!-- Dot Size Slider -->
                 <label class="label cursor-pointer flex-col items-start gap-2 w-full">
                     <span class="label-text w-full">Dot Size: {$drawingConfig.dotSize} px</span>
-                    <input type="range" min="1" max="50" step="1" bind:value={$drawingConfig.dotSize} class="range range-sm w-full" on:input={(e) => drawingConfig.update((c) => ({ ...c, dotSize: parseInt(e.currentTarget.value) }))} />
+                    <input
+                        type="range"
+                        min="1"
+                        max="50"
+                        step="1"
+                        bind:value={$drawingConfig.dotSize}
+                        class="range range-sm w-full"
+                        on:input={(e) =>
+                            drawingConfig.update((c) => ({ ...c, dotSize: parseInt(e.currentTarget.value) }))}
+                    />
                 </label>
 
                 <!-- Divider line -->
@@ -136,7 +162,16 @@
                 <!-- Magnify Size Slider -->
                 <label class="label cursor-pointer flex-col items-start gap-2 w-full">
                     <span class="label-text w-full">Highlight Size: {$drawingConfig.highlightSize} px</span>
-                    <input type="range" min="10" max="100" step="1" bind:value={$drawingConfig.highlightSize} class="range range-sm w-full" on:input={(e) => drawingConfig.update((c) => ({ ...c, highlightSize: parseInt(e.currentTarget.value) }))} />
+                    <input
+                        type="range"
+                        min="10"
+                        max="100"
+                        step="1"
+                        bind:value={$drawingConfig.highlightSize}
+                        class="range range-sm w-full"
+                        on:input={(e) =>
+                            drawingConfig.update((c) => ({ ...c, highlightSize: parseInt(e.currentTarget.value) }))}
+                    />
                 </label>
 
                 <!-- Shape Selector -->
@@ -144,7 +179,12 @@
                     <span id="shape-label" class="label-text mb-2 block">Shape</span>
                     <div class="flex gap-2 flex-wrap">
                         {#each shapeOptions as shape}
-                            <button class={`btn btn-sm btn-ghost border rounded-md p-2 ${$drawingConfig.shape === shape.name ? "bg-primary text-primary-content" : ""}`} on:click={() => drawingConfig.update((c) => ({ ...c, shape: shape.name }))} aria-label={shape.name} title={shape.name}>
+                            <button
+                                class={`btn btn-sm btn-ghost border rounded-md p-2 ${$drawingConfig.shape === shape.name ? "bg-primary text-primary-content" : ""}`}
+                                on:click={() => drawingConfig.update((c) => ({ ...c, shape: shape.name }))}
+                                aria-label={shape.name}
+                                title={shape.name}
+                            >
                                 <svelte:component this={shape.icon} class="w-5 h-5" />
                             </button>
                         {/each}
@@ -155,7 +195,11 @@
 
         <!-- Views/Frames Dropdown -->
         <div class="dropdown dropdown-end">
-            <div tabindex="0" role="button" class={`btn btn-ghost flex gap-2 relative transition-colors duration-200 ${frameViewIcon ? ACTIVE_HIGHLIGHT : ""}`}>
+            <div
+                tabindex="0"
+                role="button"
+                class={`btn btn-ghost flex gap-2 relative transition-colors duration-200 ${frameViewIcon ? ACTIVE_HIGHLIGHT : ""}`}
+            >
                 <div class="relative">
                     <IconLayoutGrid class="w-5 h-5" />
                     {#if imageFrameCount > 0}
@@ -167,7 +211,11 @@
                 Frame View
             </div>
 
-            <ul tabindex="0" role="menu" class="dropdown-content menu bg-base-100 rounded-box z-[1] w-52 p-2 shadow mt-4">
+            <ul
+                tabindex="0"
+                role="menu"
+                class="dropdown-content menu bg-base-100 rounded-box z-[1] w-52 p-2 shadow mt-4"
+            >
                 <li>
                     <button on:click={toggleFrameView} title={frameViewIcon ? "Hide Frame View" : "Show Frame View"}>
                         {#if !frameViewIcon}
@@ -206,7 +254,11 @@
                 <IconDatabase class="w-5 h-5" />
                 Example Data
             </div>
-            <ul tabindex="0" role="menu" class="dropdown-content menu bg-base-100 rounded-box z-[1] w-56 p-2 shadow mt-4">
+            <ul
+                tabindex="0"
+                role="menu"
+                class="dropdown-content menu bg-base-100 rounded-box z-[1] w-56 p-2 shadow mt-4"
+            >
                 <li><button on:click={() => onSelectExample("example-1")}>Kindergarten Activity</button></li>
                 <li><button on:click={() => onSelectExample("example-2")}>Museum Exhibit</button></li>
                 <li><button on:click={() => onSelectExample("example-3")}>Napoleon's March</button></li>
@@ -233,14 +285,16 @@
 
         <div class="space-y-4 text-base">
             <p>
-                Welcome to the <strong>Pointillizer</strong>! This interactive tool lets you apply the artistic technique of pointillism to visualize and experience images and video in playful, dynamic ways.
+                Welcome to the <strong>Pointillizer</strong>! This interactive tool lets you apply the artistic
+                technique of pointillism to visualize and experience images and video in playful, dynamic ways.
             </p>
 
             <ul class="space-y-2">
                 <li class="flex items-start gap-2">
                     <IconUpload class="text-xl mt-1" />
                     <span>
-                        <strong>Upload</strong> an <strong>image</strong> or <strong>video</strong>, or select an <strong>example dataset</strong>.
+                        <strong>Upload</strong> an <strong>image</strong> or <strong>video</strong>, or select an
+                        <strong>example dataset</strong>.
                     </span>
                 </li>
                 <li class="flex items-start gap-2">
@@ -265,13 +319,15 @@
                 <li class="flex items-start gap-2">
                     <IconSettings class="text-xl mt-1" />
                     <span>
-                        <strong>Adjust</strong> the <em>animation speed</em>, <em>dot size</em>, and other settings in the <strong>settings</strong> menu.
+                        <strong>Adjust</strong> the <em>animation speed</em>, <em>dot size</em>, and other settings in
+                        the <strong>settings</strong> menu.
                     </span>
                 </li>
                 <li class="flex items-start gap-2">
                     <IconLayoutGrid class="text-xl mt-1" />
                     <span>
-                        Use the <strong>frame view menu</strong> to <em>save images</em> or <em>video frames</em> and compare them side-by-side.
+                        Use the <strong>frame view menu</strong> to <em>save images</em> or <em>video frames</em> and compare
+                        them side-by-side.
                     </span>
                 </li>
                 <li class="flex items-start gap-2">
@@ -299,9 +355,26 @@
 
         <div class="text-sm text-base-content/70 mt-6 italic space-y-2">
             <p>
-                The Pointillizer is an <a href="https://github.com/BenRydal/pointillizer" class="link link-primary" target="_blank">open-source project</a> built with Svelte and p5.js licensed under GNU GPLv3, developed by Ben Rydal Shapiro, Deborah Silvis, Edwin Zhao, and others with support from the National Science Foundation. Special thanks to <a href="https://thecodingtrain.com" class="link link-primary" target="_blank">Dan Shiffman</a> and the <a href="https://p5js.org" class="link link-primary" target="_blank">p5.js community</a> for inspiration. Sample image data from Photography Project UK; rights remain with original creators. If using Pointillizer in your research, kindly reference:
+                The Pointillizer is an <a
+                    href="https://github.com/BenRydal/pointillizer"
+                    class="link link-primary"
+                    target="_blank">open-source project</a
+                >
+                built with Svelte and p5.js licensed under GNU GPLv3, developed by Ben Rydal Shapiro, Deborah Silvis, Edwin
+                Zhao, and others with support from the National Science Foundation. Special thanks to
+                <a href="https://thecodingtrain.com" class="link link-primary" target="_blank">Dan Shiffman</a>
+                and the <a href="https://p5js.org" class="link link-primary" target="_blank">p5.js community</a> for inspiration.
+                Sample image data from Photography Project UK; rights remain with original creators. If using Pointillizer
+                in your research, kindly reference:
             </p>
-            <p>Shapiro, B.R., Silvis, D., & Hall, R. (2025). Visualization as Theory and Experience: Interactive Qualitative Data Visualization for the Learning Sciences. Journal of the Learning Sciences. <a href="https://doi.org/10.1080/10508406.2025.2537945" class="link link-primary" target="_blank">https://doi.org/10.1080/10508406.2025.2537945</a></p>
+            <p>
+                Shapiro, B.R., Silvis, D., & Hall, R. (2025). Visualization as Theory and Experience: Interactive
+                Qualitative Data Visualization for the Learning Sciences. Journal of the Learning Sciences. <a
+                    href="https://doi.org/10.1080/10508406.2025.2537945"
+                    class="link link-primary"
+                    target="_blank">https://doi.org/10.1080/10508406.2025.2537945</a
+                >
+            </p>
         </div>
 
         <div class="modal-action mt-6">

@@ -4,14 +4,7 @@ import type { ShapeType } from "../../stores/drawingConfig";
 /**
  * Draw a shape at the specified position with the given color
  */
-export function drawShape(
-    p: p5,
-    shape: ShapeType,
-    xPos: number,
-    yPos: number,
-    size: number,
-    color: number[]
-): void {
+export function drawShape(p: p5, shape: ShapeType, xPos: number, yPos: number, size: number, color: number[]): void {
     p.fill(color);
     p.noStroke();
 

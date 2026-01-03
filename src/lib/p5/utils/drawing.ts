@@ -24,12 +24,7 @@ export function drawPointillizedImage(
         const px = Math.floor(p.random(image.width));
         const py = Math.floor(p.random(image.height));
         const idx = 4 * (py * image.width + px);
-        const color = [
-            image.pixels[idx],
-            image.pixels[idx + 1],
-            image.pixels[idx + 2],
-            image.pixels[idx + 3]
-        ];
+        const color = [image.pixels[idx], image.pixels[idx + 1], image.pixels[idx + 2], image.pixels[idx + 3]];
 
         const xPos = p.map(px, 0, image.width, x - scaledWidth / 2, x + scaledWidth / 2);
         const yPos = p.map(py, 0, image.height, y - scaledHeight / 2, y + scaledHeight / 2);

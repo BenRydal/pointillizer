@@ -9,10 +9,28 @@
     // Utils
     import { setupKeyboardHandlers } from "./utils/keyboard";
     import { setupCanvas, resetCanvas, toggleLoop } from "./utils/canvas";
-    import { drawPointillizedImage, drawSpotLightImage, drawImageOutline, drawSingleImage, drawFrameDeleteButtons } from "./utils/drawing";
+    import {
+        drawPointillizedImage,
+        drawSpotLightImage,
+        drawImageOutline,
+        drawSingleImage,
+        drawFrameDeleteButtons,
+    } from "./utils/drawing";
     import { getScaledImgDimensions } from "./utils/scaling";
-    import { appendFrame, clearAllFrames, deleteFrameAtIndex, drawFrameImages, getClickedDeleteButtonIndex } from "./utils/frames";
-    import { loadAndSetImage, loadAndAddToFrameArray, clearImage, cleanupVideoElement, resetVideoPlayback } from "./utils/media";
+    import {
+        appendFrame,
+        clearAllFrames,
+        deleteFrameAtIndex,
+        drawFrameImages,
+        getClickedDeleteButtonIndex,
+    } from "./utils/frames";
+    import {
+        loadAndSetImage,
+        loadAndAddToFrameArray,
+        clearImage,
+        cleanupVideoElement,
+        resetVideoPlayback,
+    } from "./utils/media";
     // Import type extensions for p5.MediaElement
     import "./utils/types";
 
@@ -34,7 +52,7 @@
         const cleanupKeyboard = setupKeyboardHandlers({
             onToggleLoop: () => toggleLoop(p5Instance),
             onReset: () => resetCanvas(p5Instance),
-            onResolve: resolveImage
+            onResolve: resolveImage,
         });
 
         const handleResize = () => {
@@ -61,13 +79,17 @@
             const config = {
                 animationSpeed: $drawingConfig.animationSpeed,
                 dotSize: $drawingConfig.dotSize,
-                shape: $drawingConfig.shape
+                shape: $drawingConfig.shape,
             };
 
             $drawingConfig.isFrameView ? renderFrameView(config) : renderNormalView(config);
         };
 
-        function renderNormalView(config: { animationSpeed: number; dotSize: number; shape: typeof $drawingConfig.shape }) {
+        function renderNormalView(config: {
+            animationSpeed: number;
+            dotSize: number;
+            shape: typeof $drawingConfig.shape;
+        }) {
             const image = videoElement?.get() ?? $drawingConfig.imageElement;
             if (!image) return;
 
@@ -85,7 +107,11 @@
             }
         }
 
-        function renderFrameView(config: { animationSpeed: number; dotSize: number; shape: typeof $drawingConfig.shape }) {
+        function renderFrameView(config: {
+            animationSpeed: number;
+            dotSize: number;
+            shape: typeof $drawingConfig.shape;
+        }) {
             const frames = $drawingConfig.imageFrameArray;
             if (!frames?.length) return;
 
@@ -167,7 +193,12 @@
     }
 </script>
 
-<div bind:this={containerDiv} class="relative w-full h-[calc(100vh-64px)]" role="application" aria-label="Drawing Canvas">
+<div
+    bind:this={containerDiv}
+    class="relative w-full h-[calc(100vh-64px)]"
+    role="application"
+    aria-label="Drawing Canvas"
+>
     <P5 {sketch} />
     {#if videoHtmlElement}
         <VideoControls videoElement={videoHtmlElement} />

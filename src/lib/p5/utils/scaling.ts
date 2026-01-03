@@ -25,12 +25,12 @@ function scaleSingleImage(img: p5.Image, canvas: CanvasDimensions): ScaledDimens
     if (imgAspect > canvasAspect) {
         return {
             scaledWidth: canvas.width,
-            scaledHeight: canvas.width / imgAspect
+            scaledHeight: canvas.width / imgAspect,
         };
     }
     return {
         scaledWidth: canvas.height * imgAspect,
-        scaledHeight: canvas.height
+        scaledHeight: canvas.height,
     };
 }
 
@@ -42,25 +42,21 @@ function scaleForGrid(img: p5.Image, canvas: CanvasDimensions, totalImages: numb
 
     return {
         scaledWidth: img.width * scale,
-        scaledHeight: img.height * scale
+        scaledHeight: img.height * scale,
     };
 }
 
 /**
  * Get x, y position for an image in grid layout
  */
-export function getScaledXAndY(
-    canvas: CanvasDimensions,
-    index: number,
-    totalImages: number
-): Position {
+export function getScaledXAndY(canvas: CanvasDimensions, index: number, totalImages: number): Position {
     const { cols, rows } = getGridDimensions(totalImages);
     const maxWidth = (canvas.width - (cols - 1) * GRID_SPACING) / cols;
     const maxHeight = (canvas.height - (rows - 1) * GRID_SPACING) / rows;
 
     return {
         x: (index % cols) * (maxWidth + GRID_SPACING) + maxWidth / 2,
-        y: Math.floor(index / cols) * (maxHeight + GRID_SPACING) + maxHeight / 2
+        y: Math.floor(index / cols) * (maxHeight + GRID_SPACING) + maxHeight / 2,
     };
 }
 
@@ -87,7 +83,7 @@ export function getDeleteButtonPosition(
 
     return {
         x: centerX + scaledWidth / 2 - DELETE_BUTTON_PADDING - DELETE_BUTTON_SIZE / 2,
-        y: centerY - scaledHeight / 2 + DELETE_BUTTON_PADDING + DELETE_BUTTON_SIZE / 2
+        y: centerY - scaledHeight / 2 + DELETE_BUTTON_PADDING + DELETE_BUTTON_SIZE / 2,
     };
 }
 

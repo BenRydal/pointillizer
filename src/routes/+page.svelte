@@ -59,5 +59,13 @@
     }
 </script>
 
-<Navbar onClearAllFrames={handleClearAllFramesButton} onSaveFrame={handleSaveFrameButton} onSelectExample={handleExampleDropDown} onFilesSelected={handleFilesSelected} onResolve={handleResolveButton} onReset={handleResetButton} onPause={handlePauseButton} />
+<Navbar
+    onClearAllFrames={handleClearAllFramesButton}
+    onSaveFrame={handleSaveFrameButton}
+    onSelectExample={handleExampleDropDown}
+    onFilesSelected={handleFilesSelected}
+    onResolve={handleResolveButton}
+    onReset={handleResetButton}
+    onPause={handlePauseButton}
+/>
 <P5Wrapper bind:this={p5Component} />

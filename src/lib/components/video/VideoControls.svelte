@@ -125,7 +125,11 @@
             </button>
 
             <!-- Pointillize Button -->
-            <button on:click={() => drawingConfig.update((config) => ({ ...config, isVideoPointillize: !config.isVideoPointillize }))} class="btn btn-neutral btn-sm">
+            <button
+                on:click={() =>
+                    drawingConfig.update((config) => ({ ...config, isVideoPointillize: !config.isVideoPointillize }))}
+                class="btn btn-neutral btn-sm"
+            >
                 {#if $drawingConfig.isVideoPointillize}
                     Resolve
                 {:else}
