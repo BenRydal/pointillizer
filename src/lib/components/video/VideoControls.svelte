@@ -104,11 +104,11 @@
     }
 </script>
 
-<div class="video-controls p-2 rounded-b-lg">
+<div class="absolute bottom-0 left-0 z-10 translate-x-1/2 w-1/2 p-2 rounded-b-lg">
     <div class="w-full flex items-center gap-2">
         <div class="flex items-center gap-2 mr-4">
             <!-- Play/Pause Button -->
-            <button on:click={toggleVideoPlay} class="bg-gray-800 hover:bg-gray-600 text-white p-1 rounded-md flex items-center justify-center w-8 h-8 shadow-md">
+            <button on:click={toggleVideoPlay} class="btn btn-neutral btn-sm btn-square">
                 {#if $drawingConfig.isVideoPlaying}
                     <IconPause class="w-5 h-5" />
                 {:else}
@@ -116,7 +116,7 @@
                 {/if}
             </button>
 
-            <button on:click={toggleVideoMute} class="bg-gray-800 hover:bg-gray-600 text-white p-1 rounded-md flex items-center justify-center w-8 h-8 shadow-md">
+            <button on:click={toggleVideoMute} class="btn btn-neutral btn-sm btn-square">
                 {#if isMuted}
                     <IconVolumeOff class="w-5 h-5" />
                 {:else}
@@ -125,7 +125,7 @@
             </button>
 
             <!-- Pointillize Button -->
-            <button on:click={() => drawingConfig.update((config) => ({ ...config, isVideoPointillize: !config.isVideoPointillize }))} class="bg-gray-800 hover:bg-gray-600 text-white px-2 py-1 rounded-md flex items-center justify-center shadow-md text-sm">
+            <button on:click={() => drawingConfig.update((config) => ({ ...config, isVideoPointillize: !config.isVideoPointillize }))} class="btn btn-neutral btn-sm">
                 {#if $drawingConfig.isVideoPointillize}
                     Resolve
                 {:else}
@@ -145,19 +145,8 @@
         />
     </div>
 
-    <div class="flex justify-between items-center mt-1 text-lg text-gray-800">
+    <div class="flex justify-between items-center mt-1 text-lg text-base-content">
         <span>{formatTime(currentTime)}</span>
         <span>{formatTime(duration)}</span>
     </div>
 </div>
-
-<style>
-    .video-controls {
-        position: absolute;
-        bottom: 0;
-        left: 0;
-        z-index: 10;
-        transform: translateX(50%);
-        width: 50%;
-    }
-</style>
