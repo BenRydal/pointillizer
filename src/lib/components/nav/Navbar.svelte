@@ -27,6 +27,7 @@
 
     import { onMount } from "svelte";
     import { drawingConfig, type ShapeType } from "$lib/stores/drawingConfig";
+    import { toastStore } from "$lib/stores/toastStore";
 
     const shapeOptions: { name: ShapeType; icon: typeof IconCircle }[] = [
         { name: "circle", icon: IconCircle },
@@ -65,7 +66,7 @@
         } else if (file.type.startsWith("image/")) {
             onImageUpload(event);
         } else {
-            alert("Please upload a video or image file");
+            toastStore.error("Please upload a video or image file.");
         }
 
         (event.target as HTMLInputElement).value = "";

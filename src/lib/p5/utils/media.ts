@@ -1,5 +1,6 @@
 import type p5 from "p5";
 import { drawingConfig } from "../../stores/drawingConfig";
+import { toastStore } from "../../stores/toastStore";
 // Import type extensions for p5.MediaElement
 import "./types";
 
@@ -27,7 +28,7 @@ export function loadAndSetImage(p: p5, path: string, onSuccess: () => void): voi
             onSuccess();
         },
         () => {
-            alert("Error loading image. Please use a valid PNG or JPG file.");
+            toastStore.error("Error loading image. Please use a valid PNG or JPG file.");
         }
     );
 }

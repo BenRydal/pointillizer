@@ -3,53 +3,25 @@
     import Navbar from "$lib/components/nav/Navbar.svelte";
     let p5Component: P5Wrapper;
 
-    // NOTE: currently assumes all example files are PNG images
     function handleExampleDropDown(option: string) {
-        if (!option) {
-            console.warn("No example selected.");
-            return;
-        }
-
-        const filePath = "/data/" + option + ".png";
-
-        try {
-            p5Component.setImage(filePath);
-        } catch (error) {
-            console.error("Error setting example image:", error);
-        }
+        if (!option) return;
+        p5Component.setImage("/data/" + option + ".png");
     }
 
     function handleVideoUpload(event: Event) {
         const file = (event.target as HTMLInputElement).files?.[0];
-        if (file) {
-            const video = document.createElement("video");
-            video.src = URL.createObjectURL(file);
-            video.autoplay = false;
-            video.loop = false;
-            p5Component.setVideo(video);
-        }
+        if (!file) return;
+        const video = document.createElement("video");
+        video.src = URL.createObjectURL(file);
+        video.autoplay = false;
+        video.loop = false;
+        p5Component.setVideo(video);
     }
 
     function handleImageUpload(event: Event) {
         const file = (event.target as HTMLInputElement).files?.[0];
-        if (!file) {
-            console.error("No file selected.");
-            return;
-        }
-
-        if (!file.type.startsWith("image/")) {
-            alert("Invalid file type. Please upload an image file (PNG or JPG).");
-            return;
-        }
-
-        const fileUrl = URL.createObjectURL(file);
-
-        try {
-            p5Component.setImage(fileUrl);
-        } catch (error) {
-            console.error("Error setting uploaded image:", error);
-            alert("Something went wrong while loading the image.");
-        }
+        if (!file) return;
+        p5Component.setImage(URL.createObjectURL(file));
     }
 
     function handleResolveButton() {
