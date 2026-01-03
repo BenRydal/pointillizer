@@ -11,6 +11,7 @@
     import IconVisibility from "~icons/material-symbols/visibility";
     import IconVisibilityOff from "~icons/material-symbols/visibility-off";
     import IconSave from "~icons/material-symbols/save";
+    import IconDownload from "~icons/material-symbols/download";
     import IconDeleteForeverOutline from "~icons/material-symbols/delete-forever-outline";
     import IconPlayCircle from "~icons/material-symbols/play-circle";
     import IconKeyboard from "~icons/material-symbols/keyboard";
@@ -45,6 +46,7 @@
     export let onPause: () => void;
     export let onSaveFrame: () => void;
     export let onClearAllFrames: () => void;
+    export let onDownload: () => void;
 
     let pauseIcon = true;
     let uploadModal: UploadModal;
@@ -246,6 +248,11 @@
         <button class="btn btn-ghost gap-2" on:click={() => uploadModal.open()}>
             <IconUpload class="w-5 h-5" />
             Load Files
+        </button>
+
+        <button class="btn btn-ghost gap-2" on:click={onDownload} title="Download canvas as PNG">
+            <IconDownload class="w-5 h-5" />
+            Download
         </button>
 
         <!-- Example Data Dropdown -->

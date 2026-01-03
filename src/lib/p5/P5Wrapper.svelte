@@ -163,6 +163,10 @@
         toggleLoop(p5Instance);
     }
 
+    export function downloadCanvas() {
+        p5Instance?.saveCanvas("pointillizer", "png");
+    }
+
     export function setVideo(video: HTMLVideoElement) {
         removeCurImage();
         removeCurVideo();

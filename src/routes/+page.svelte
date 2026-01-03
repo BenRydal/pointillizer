@@ -57,6 +57,10 @@
         p5Component.clearImageFrameArray();
         p5Component.resetAnimation();
     }
+
+    function handleDownloadButton() {
+        p5Component.downloadCanvas();
+    }
 </script>
 
 <Navbar
@@ -67,5 +71,6 @@
     onResolve={handleResolveButton}
     onReset={handleResetButton}
     onPause={handlePauseButton}
+    onDownload={handleDownloadButton}
 />
 <P5Wrapper bind:this={p5Component} />
