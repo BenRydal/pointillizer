@@ -69,3 +69,26 @@ function getGridDimensions(totalImages: number): { cols: number; rows: number } 
     const rows = Math.ceil(totalImages / cols);
     return { cols, rows };
 }
+
+const DELETE_BUTTON_SIZE = 24;
+const DELETE_BUTTON_PADDING = 6;
+
+/**
+ * Get position for a delete button on a frame in grid view
+ */
+export function getDeleteButtonPosition(
+    img: p5.Image,
+    canvas: CanvasDimensions,
+    index: number,
+    totalImages: number
+): Position {
+    const { scaledWidth, scaledHeight } = getScaledImgDimensions(img, canvas, true, totalImages);
+    const { x: centerX, y: centerY } = getScaledXAndY(canvas, index, totalImages);
+
+    return {
+        x: centerX + scaledWidth / 2 - DELETE_BUTTON_PADDING - DELETE_BUTTON_SIZE / 2,
+        y: centerY - scaledHeight / 2 + DELETE_BUTTON_PADDING + DELETE_BUTTON_SIZE / 2
+    };
+}
+
+export { DELETE_BUTTON_SIZE };

@@ -1,6 +1,6 @@
 import type p5 from "p5";
 import type { PointillizeConfig } from "./types";
-import { getScaledImgDimensions, getScaledXAndY } from "./scaling";
+import { getScaledImgDimensions, getScaledXAndY, getDeleteButtonPosition, DELETE_BUTTON_SIZE } from "./scaling";
 import { drawShape } from "./shapes";
 
 /**
@@ -85,4 +85,27 @@ export function drawSingleImage(p: p5, image: p5.Image | null): void {
     const canvas = { width: p.width, height: p.height };
     const { scaledWidth, scaledHeight } = getScaledImgDimensions(image, canvas);
     p.image(image, p.width / 2, p.height / 2, scaledWidth, scaledHeight);
+}
+
+/**
+ * Draw delete buttons on all frames in grid view
+ */
+export function drawFrameDeleteButtons(p: p5, frames: p5.Image[]): void {
+    const canvas = { width: p.width, height: p.height };
+
+    frames.forEach((img, i) => {
+        const { x, y } = getDeleteButtonPosition(img, canvas, i, frames.length);
+
+        // Circular background
+        p.fill(0, 0, 0, 180);
+        p.noStroke();
+        p.ellipse(x, y, DELETE_BUTTON_SIZE, DELETE_BUTTON_SIZE);
+
+        // X icon
+        p.stroke(255);
+        p.strokeWeight(2);
+        const offset = 5;
+        p.line(x - offset, y - offset, x + offset, y + offset);
+        p.line(x + offset, y - offset, x - offset, y + offset);
+    });
 }

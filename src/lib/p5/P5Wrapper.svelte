@@ -9,9 +9,9 @@
     // Utils
     import { setupKeyboardHandlers } from "./utils/keyboard";
     import { setupCanvas, resetCanvas, toggleLoop } from "./utils/canvas";
-    import { drawPointillizedImage, drawSpotLightImage, drawImageOutline, drawSingleImage } from "./utils/drawing";
+    import { drawPointillizedImage, drawSpotLightImage, drawImageOutline, drawSingleImage, drawFrameDeleteButtons } from "./utils/drawing";
     import { getScaledImgDimensions } from "./utils/scaling";
-    import { appendFrame, clearLastFrame, clearAllFrames, drawFrameImages } from "./utils/frames";
+    import { appendFrame, clearLastFrame, clearAllFrames, deleteFrameAtIndex, drawFrameImages, getClickedDeleteButtonIndex } from "./utils/frames";
     import { loadAndSetImage, clearImage, cleanupVideoElement, resetVideoPlayback } from "./utils/media";
     // Import type extensions for p5.MediaElement
     import "./utils/types";
@@ -93,7 +93,23 @@
                 drawPointillizedImage(p5, img, config, i, frames.length, true);
                 drawImageOutline(p5, img, i, frames.length, true);
             });
+
+            drawFrameDeleteButtons(p5, frames);
         }
+
+        p5.mouseClicked = () => {
+            if (!$drawingConfig.isFrameView) return;
+
+            const frames = $drawingConfig.imageFrameArray;
+            if (!frames?.length) return;
+
+            const canvas = { width: p5.width, height: p5.height };
+            const clickedIndex = getClickedDeleteButtonIndex(p5.mouseX, p5.mouseY, frames, canvas);
+            if (clickedIndex >= 0) {
+                deleteFrameAtIndex(clickedIndex);
+                resetCanvas(p5);
+            }
+        };
     };
 
     // Public API

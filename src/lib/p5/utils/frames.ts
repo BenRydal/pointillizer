@@ -1,7 +1,8 @@
 import type p5 from "p5";
 import { get } from "svelte/store";
 import { drawingConfig } from "../../stores/drawingConfig";
-import { getScaledImgDimensions, getScaledXAndY } from "./scaling";
+import { getScaledImgDimensions, getScaledXAndY, getDeleteButtonPosition, DELETE_BUTTON_SIZE } from "./scaling";
+import type { CanvasDimensions } from "./types";
 
 const THUMBNAIL_MAX = 1024;
 
@@ -46,6 +47,16 @@ export function clearLastFrame(): void {
 }
 
 /**
+ * Delete a frame at a specific index
+ */
+export function deleteFrameAtIndex(index: number): void {
+    drawingConfig.update((state) => ({
+        ...state,
+        imageFrameArray: state.imageFrameArray.filter((_, i) => i !== index),
+    }));
+}
+
+/**
  * Clear all frames
  */
 export function clearAllFrames(): void {
@@ -70,4 +81,23 @@ export function drawFrameImages(p: p5): void {
         const { x, y } = getScaledXAndY(canvas, i, total);
         p.image(img, x, y, scaledWidth, scaledHeight);
     });
+}
+
+/**
+ * Get index of frame whose delete button was clicked, or -1 if none
+ */
+export function getClickedDeleteButtonIndex(
+    mouseX: number,
+    mouseY: number,
+    frames: p5.Image[],
+    canvas: CanvasDimensions
+): number {
+    const clickRadius = DELETE_BUTTON_SIZE / 2 + 4;
+
+    for (let i = 0; i < frames.length; i++) {
+        const { x, y } = getDeleteButtonPosition(frames[i], canvas, i, frames.length);
+        const dist = Math.hypot(mouseX - x, mouseY - y);
+        if (dist <= clickRadius) return i;
+    }
+    return -1;
 }
