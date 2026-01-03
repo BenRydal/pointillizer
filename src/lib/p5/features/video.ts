@@ -10,15 +10,6 @@ export function setupVideo(p5: p5) {
         videoElt.loop = false;
         videoElt.currentTime = 0;
 
-        // Make sure metadata is loaded to get duration correctly
-        videoElt.addEventListener("loadedmetadata", () => {
-            // Reset the video time to ensure timeline updates
-            drawingConfig.update((state) => ({
-                ...state,
-                videoTime: 0,
-            }));
-        });
-
         // Force load to trigger proper timeline setup
         videoElt.load();
 

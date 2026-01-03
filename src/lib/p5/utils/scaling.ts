@@ -1,22 +1,10 @@
 import type p5 from "p5";
+import type { CanvasDimensions, ScaledDimensions, Position } from "./types";
 
-interface CanvasDimensions {
-    width: number;
-    height: number;
-}
-
-interface ScaledDimensions {
-    scaledWidth: number;
-    scaledHeight: number;
-}
-
-interface Position {
-    x: number;
-    y: number;
-}
+const GRID_SPACING = 20;
 
 /**
- * Get the scaled dimensions of an image, considering grid layout
+ * Get the scaled dimensions of an image to fit the canvas
  */
 export function getScaledImgDimensions(
     img: p5.Image,
@@ -24,57 +12,60 @@ export function getScaledImgDimensions(
     useGridLayout = false,
     totalImages = 1
 ): ScaledDimensions {
-    let scaledWidth: number;
-    let scaledHeight: number;
-    const imgAspectRatio = img.width / img.height;
-    const screenAspectRatio = canvas.width / canvas.height;
-
     if (!useGridLayout || totalImages === 1) {
-        // Single-image scaling
-        if (imgAspectRatio > screenAspectRatio) {
-            scaledWidth = canvas.width;
-            scaledHeight = canvas.width / imgAspectRatio;
-        } else {
-            scaledWidth = canvas.height * imgAspectRatio;
-            scaledHeight = canvas.height;
-        }
-    } else {
-        // Grid layout
-        const cols = Math.ceil(Math.sqrt(totalImages));
-        const rows = Math.ceil(totalImages / cols);
-        const spacing = 20;
-
-        const maxImgWidth = (canvas.width - (cols - 1) * spacing) / cols;
-        const maxImgHeight = (canvas.height - (rows - 1) * spacing) / rows;
-
-        const scaleFactor = Math.min(maxImgWidth / img.width, maxImgHeight / img.height);
-        scaledWidth = img.width * scaleFactor;
-        scaledHeight = img.height * scaleFactor;
+        return scaleSingleImage(img, canvas);
     }
+    return scaleForGrid(img, canvas, totalImages);
+}
 
-    return { scaledWidth, scaledHeight };
+function scaleSingleImage(img: p5.Image, canvas: CanvasDimensions): ScaledDimensions {
+    const imgAspect = img.width / img.height;
+    const canvasAspect = canvas.width / canvas.height;
+
+    if (imgAspect > canvasAspect) {
+        return {
+            scaledWidth: canvas.width,
+            scaledHeight: canvas.width / imgAspect
+        };
+    }
+    return {
+        scaledWidth: canvas.height * imgAspect,
+        scaledHeight: canvas.height
+    };
+}
+
+function scaleForGrid(img: p5.Image, canvas: CanvasDimensions, totalImages: number): ScaledDimensions {
+    const { cols, rows } = getGridDimensions(totalImages);
+    const maxWidth = (canvas.width - (cols - 1) * GRID_SPACING) / cols;
+    const maxHeight = (canvas.height - (rows - 1) * GRID_SPACING) / rows;
+    const scale = Math.min(maxWidth / img.width, maxHeight / img.height);
+
+    return {
+        scaledWidth: img.width * scale,
+        scaledHeight: img.height * scale
+    };
 }
 
 /**
- * Get the x, y positioning for each image, based on its index and grid layout
+ * Get x, y position for an image in grid layout
  */
 export function getScaledXAndY(
     canvas: CanvasDimensions,
     index: number,
     totalImages: number
 ): Position {
+    const { cols, rows } = getGridDimensions(totalImages);
+    const maxWidth = (canvas.width - (cols - 1) * GRID_SPACING) / cols;
+    const maxHeight = (canvas.height - (rows - 1) * GRID_SPACING) / rows;
+
+    return {
+        x: (index % cols) * (maxWidth + GRID_SPACING) + maxWidth / 2,
+        y: Math.floor(index / cols) * (maxHeight + GRID_SPACING) + maxHeight / 2
+    };
+}
+
+function getGridDimensions(totalImages: number): { cols: number; rows: number } {
     const cols = Math.ceil(Math.sqrt(totalImages));
     const rows = Math.ceil(totalImages / cols);
-    const spacing = 20;
-
-    const maxImgWidth = (canvas.width - (cols - 1) * spacing) / cols;
-    const maxImgHeight = (canvas.height - (rows - 1) * spacing) / rows;
-
-    const colIndex = index % cols;
-    const rowIndex = Math.floor(index / cols);
-
-    const x = colIndex * (maxImgWidth + spacing) + maxImgWidth / 2;
-    const y = rowIndex * (maxImgHeight + spacing) + maxImgHeight / 2;
-
-    return { x, y };
+    return { cols, rows };
 }

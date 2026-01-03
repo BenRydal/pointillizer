@@ -6,53 +6,47 @@ import { getScaledImgDimensions, getScaledXAndY } from "./scaling";
 const THUMBNAIL_MAX = 1024;
 
 /**
- * Create a downsampled thumbnail of an image for memory efficiency
+ * Create a downsampled copy of an image
  */
-export function createThumbnail(img: p5.Image): p5.Image {
-    const frameImage = img.get(); // create a copy
-    if (frameImage.width > THUMBNAIL_MAX || frameImage.height > THUMBNAIL_MAX) {
-        const scale = THUMBNAIL_MAX / Math.max(frameImage.width, frameImage.height);
-        frameImage.resize(Math.floor(frameImage.width * scale), Math.floor(frameImage.height * scale));
+function createThumbnail(img: p5.Image): p5.Image {
+    const copy = img.get();
+    if (copy.width > THUMBNAIL_MAX || copy.height > THUMBNAIL_MAX) {
+        const scale = THUMBNAIL_MAX / Math.max(copy.width, copy.height);
+        copy.resize(Math.floor(copy.width * scale), Math.floor(copy.height * scale));
     }
-    return frameImage;
+    return copy;
 }
 
 /**
- * Add an image to the frame array (with automatic thumbnail creation)
+ * Add an image to the frame array
  */
-export function appendFrame(currentImage: p5.Image | null, onComplete?: () => void): void {
-    if (!currentImage) return;
+export function appendFrame(image: p5.Image | null, onComplete?: () => void): void {
+    if (!image) return;
 
-    const frameImage = createThumbnail(currentImage);
+    const thumbnail = createThumbnail(image);
 
     drawingConfig.update((state) => ({
         ...state,
-        imageFrameArray: [...(state.imageFrameArray || []), frameImage],
+        imageFrameArray: [...state.imageFrameArray, thumbnail],
     }));
 
-    const config = get(drawingConfig);
-    if (config.isFrameView && onComplete) {
+    if (onComplete && get(drawingConfig).isFrameView) {
         onComplete();
     }
 }
 
 /**
- * Remove the last frame from the array
+ * Remove the last frame
  */
 export function clearLastFrame(): void {
-    drawingConfig.update((state) => {
-        const updatedArray = state.imageFrameArray && state.imageFrameArray.length > 0
-            ? state.imageFrameArray.slice(0, -1)
-            : [];
-        return {
-            ...state,
-            imageFrameArray: updatedArray,
-        };
-    });
+    drawingConfig.update((state) => ({
+        ...state,
+        imageFrameArray: state.imageFrameArray.slice(0, -1),
+    }));
 }
 
 /**
- * Clear all frames from the array
+ * Clear all frames
  */
 export function clearAllFrames(): void {
     drawingConfig.update((state) => ({
@@ -62,20 +56,18 @@ export function clearAllFrames(): void {
 }
 
 /**
- * Draw all frames in grid layout
+ * Draw all frames in grid layout (resolved/final view)
  */
 export function drawFrameImages(p: p5): void {
-    const config = get(drawingConfig);
-    const images = config.imageFrameArray;
+    const { imageFrameArray } = get(drawingConfig);
+    if (!imageFrameArray.length) return;
 
-    if (images && images.length > 0) {
-        const canvas = { width: p.width, height: p.height };
-        const totalImages = images.length;
+    const canvas = { width: p.width, height: p.height };
+    const total = imageFrameArray.length;
 
-        images.forEach((img, index) => {
-            const { scaledWidth, scaledHeight } = getScaledImgDimensions(img, canvas, true, totalImages);
-            const { x, y } = getScaledXAndY(canvas, index, totalImages);
-            p.image(img, x, y, scaledWidth, scaledHeight);
-        });
-    }
+    imageFrameArray.forEach((img, i) => {
+        const { scaledWidth, scaledHeight } = getScaledImgDimensions(img, canvas, true, total);
+        const { x, y } = getScaledXAndY(canvas, i, total);
+        p.image(img, x, y, scaledWidth, scaledHeight);
+    });
 }

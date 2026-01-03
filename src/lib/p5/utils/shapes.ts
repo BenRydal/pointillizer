@@ -31,19 +31,16 @@ export function drawShape(
             p.rect(xPos, yPos, size, size);
             break;
         case "plus": {
-            const plusThickness = size / 4;
-            const plusLength = size;
-            p.rect(xPos, yPos, plusThickness, plusLength);
-            p.rect(xPos, yPos, plusLength, plusThickness);
+            const thickness = size / 4;
+            p.rect(xPos, yPos, thickness, size);
+            p.rect(xPos, yPos, size, thickness);
             break;
         }
         case "slash": {
-            const slashLength = size;
-            const slashThickness = size / 4;
             p.push();
             p.translate(xPos, yPos);
             p.rotate(-Math.PI / 4);
-            p.rect(0, 0, slashLength, slashThickness);
+            p.rect(0, 0, size, size / 4);
             p.pop();
             break;
         }

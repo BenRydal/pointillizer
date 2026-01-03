@@ -4,81 +4,53 @@ import { drawingConfig } from "../../stores/drawingConfig";
 const MAX_IMAGE_DIMENSION = 2048;
 
 /**
- * Downsample an image if it exceeds the max dimension
+ * Downsample an image if it exceeds max dimension
  */
-export function downsampleImage(img: p5.Image, maxDimension: number = MAX_IMAGE_DIMENSION): void {
-    if (img.width > maxDimension || img.height > maxDimension) {
-        const scale = maxDimension / Math.max(img.width, img.height);
+function downsampleImage(img: p5.Image): void {
+    if (img.width > MAX_IMAGE_DIMENSION || img.height > MAX_IMAGE_DIMENSION) {
+        const scale = MAX_IMAGE_DIMENSION / Math.max(img.width, img.height);
         img.resize(Math.floor(img.width * scale), Math.floor(img.height * scale));
     }
 }
 
 /**
- * Load and set an image with automatic downsampling
+ * Load an image with automatic downsampling
  */
-export function loadAndSetImage(
-    p: p5,
-    imagePath: string,
-    onSuccess: () => void,
-    onError?: (e: Event) => void
-): void {
-    console.log("Loading image from path:", imagePath);
+export function loadAndSetImage(p: p5, path: string, onSuccess: () => void): void {
     p.loadImage(
-        imagePath,
-        (p5Img: p5.Image) => {
-            downsampleImage(p5Img);
-            drawingConfig.update((state) => ({
-                ...state,
-                imageElement: p5Img,
-            }));
+        path,
+        (img: p5.Image) => {
+            downsampleImage(img);
+            drawingConfig.update((state) => ({ ...state, imageElement: img }));
             onSuccess();
         },
-        (e) => {
-            if (onError) {
-                onError(e);
-            } else {
-                alert("Error loading image file. Please make sure it is correctly formatted as a PNG or JPG image file.");
-                console.log(e);
-            }
+        () => {
+            alert("Error loading image. Please use a valid PNG or JPG file.");
         }
     );
 }
 
 /**
- * Clear the current image from the store
+ * Clear the current image
  */
 export function clearImage(): void {
-    drawingConfig.update((state) => ({
-        ...state,
-        imageElement: null,
-    }));
+    drawingConfig.update((state) => ({ ...state, imageElement: null }));
 }
 
 /**
- * Reset video time in the store
- */
-export function resetVideoTime(): void {
-    drawingConfig.update((state) => ({
-        ...state,
-        videoTime: 0,
-    }));
-}
-
-/**
- * Clean up a video element
+ * Clean up a video element and return null
  */
 export function cleanupVideoElement(videoElement: p5.Element | null): null {
     if (videoElement) {
-        console.log("Cleaning up previous video element");
         try {
-            const videoElt = (videoElement as any).elt;
-            if (videoElt) {
-                videoElt.pause();
-                videoElt.currentTime = 0;
+            const elt = (videoElement as any).elt;
+            if (elt) {
+                elt.pause();
+                elt.currentTime = 0;
             }
             (videoElement as any).remove();
-        } catch (e) {
-            console.warn("Error cleaning up previous video:", e);
+        } catch {
+            // Ignore cleanup errors
         }
     }
     return null;
@@ -87,9 +59,9 @@ export function cleanupVideoElement(videoElement: p5.Element | null): null {
 /**
  * Reset video playback to beginning
  */
-export function resetVideoPlayback(videoHtmlElement: HTMLVideoElement | null): void {
-    if (videoHtmlElement) {
-        videoHtmlElement.currentTime = 0;
-        videoHtmlElement.pause();
+export function resetVideoPlayback(videoElement: HTMLVideoElement | null): void {
+    if (videoElement) {
+        videoElement.currentTime = 0;
+        videoElement.pause();
     }
 }
