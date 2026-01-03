@@ -86,9 +86,39 @@
         <a class="btn btn-ghost text-xl" href="https://pointillizer.org">Pointillizer</a>
     </div>
     <div class="flex justify-end items-center gap-2">
+        <!-- IMPORT GROUP -->
+        <button class="btn btn-ghost gap-2" on:click={() => uploadModal.open()}>
+            <IconUpload class="w-5 h-5" />
+            Load Files
+        </button>
+
+        <div class="dropdown dropdown-end">
+            <div tabindex="0" role="button" class="btn btn-ghost flex gap-2">
+                <IconDatabase class="w-5 h-5" />
+                Examples
+            </div>
+            <ul
+                tabindex="0"
+                role="menu"
+                class="dropdown-content menu bg-base-100 rounded-box z-[1] w-56 p-2 shadow mt-4"
+            >
+                <li><button on:click={() => onSelectExample("example-1")}>Kindergarten Activity</button></li>
+                <li><button on:click={() => onSelectExample("example-2")}>Museum Exhibit</button></li>
+                <li><button on:click={() => onSelectExample("example-3")}>Napoleon's March</button></li>
+                <li><button on:click={() => onSelectExample("example-4")}>Ali vs. Sonny Liston</button></li>
+                <li><button on:click={() => onSelectExample("example-5")}>Nagasaki Mushroom Cloud</button></li>
+                <li><button on:click={() => onSelectExample("example-6")}>Pillars of Creation</button></li>
+                <li><button on:click={() => onSelectExample("example-7")}>Migrant Mother</button></li>
+                <li><button on:click={() => onSelectExample("example-8")}>Horse in Motion</button></li>
+            </ul>
+        </div>
+
+        <div class="w-px h-6 bg-base-300"></div>
+
+        <!-- PLAYBACK GROUP -->
         <button
             class={`btn btn-ghost transition-colors duration-200 ${!pauseIcon ? ACTIVE_HIGHLIGHT : ""}`}
-            on:click={(e) => {
+            on:click={() => {
                 pauseIcon = !pauseIcon;
                 onPause();
             }}
@@ -101,12 +131,12 @@
             {/if}
         </button>
 
-        <button class="btn btn-ghost" on:click={onResolve} title="Reveal image">
-            <IconImage class="w-5 h-5" />
-        </button>
-
         <button class="btn btn-ghost" on:click={onReset} title="Reset the canvas">
             <IconRefresh class="w-5 h-5" />
+        </button>
+
+        <button class="btn btn-ghost" on:click={onResolve} title="Reveal image">
+            <IconImage class="w-5 h-5" />
         </button>
 
         <button
@@ -119,9 +149,8 @@
 
         <!-- Settings Dropdown -->
         <div class="dropdown dropdown-end">
-            <div tabindex="0" role="button" class="btn btn-ghost flex gap-2">
+            <div tabindex="0" role="button" class="btn btn-ghost" title="Settings">
                 <IconSettings class="w-5 h-5" />
-                Settings
             </div>
             <ul
                 tabindex="0"
@@ -195,7 +224,9 @@
             </ul>
         </div>
 
-        <!-- Views/Frames Dropdown -->
+        <div class="w-px h-6 bg-base-300"></div>
+
+        <!-- FRAMES GROUP -->
         <div class="dropdown dropdown-end">
             <div
                 tabindex="0"
@@ -244,41 +275,15 @@
             </ul>
         </div>
 
-        <!-- File Upload -->
-        <button class="btn btn-ghost gap-2" on:click={() => uploadModal.open()}>
-            <IconUpload class="w-5 h-5" />
-            Load Files
-        </button>
+        <div class="w-px h-6 bg-base-300"></div>
 
+        <!-- EXPORT GROUP -->
         <button class="btn btn-ghost gap-2" on:click={onDownload} title="Download canvas as PNG">
             <IconDownload class="w-5 h-5" />
             Download
         </button>
 
-        <!-- Example Data Dropdown -->
-        <div class="dropdown dropdown-end">
-            <div tabindex="0" role="button" class="btn btn-ghost flex gap-2">
-                <IconDatabase class="w-5 h-5" />
-                Example Data
-            </div>
-            <ul
-                tabindex="0"
-                role="menu"
-                class="dropdown-content menu bg-base-100 rounded-box z-[1] w-56 p-2 shadow mt-4"
-            >
-                <li><button on:click={() => onSelectExample("example-1")}>Kindergarten Activity</button></li>
-                <li><button on:click={() => onSelectExample("example-2")}>Museum Exhibit</button></li>
-                <li><button on:click={() => onSelectExample("example-3")}>Napoleon's March</button></li>
-                <li><button on:click={() => onSelectExample("example-4")}>Ali vs. Sonny Liston</button></li>
-                <li><button on:click={() => onSelectExample("example-5")}>Nagasaki Mushroom Cloud</button></li>
-                <li><button on:click={() => onSelectExample("example-6")}>Pillars of Creation</button></li>
-                <li><button on:click={() => onSelectExample("example-7")}>Migrant Mother</button></li>
-                <li><button on:click={() => onSelectExample("example-8")}>Horse in Motion</button></li>
-            </ul>
-        </div>
-
-        <!-- Help -->
-        <button class="btn btn-ghost" on:click={openHelpModal}>
+        <button class="btn btn-ghost" on:click={openHelpModal} title="Help">
             <IconHelp class="w-5 h-5" />
         </button>
     </div>
