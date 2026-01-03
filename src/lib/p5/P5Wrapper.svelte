@@ -6,6 +6,8 @@
     import { setupVideo } from "./features/video";
     import { getScaledImgDimensions, getScaledXAndY } from "./utils/scaling";
     import { drawShape } from "./utils/shapes";
+    import { appendFrame, clearLastFrame, clearAllFrames, drawFrameImages } from "./utils/frames";
+    import { loadAndSetImage, clearImage, resetVideoTime, cleanupVideoElement, resetVideoPlayback } from "./utils/media";
     import VideoControls from "../components/video/VideoControls.svelte";
 
     let containerDiv: HTMLDivElement;
@@ -156,58 +158,22 @@
 
     export function appendToImageFrameArray() {
         const currentImage = videoElement?.get() || $drawingConfig.imageElement;
-        if (!currentImage) return;
-
-        // Create a copy and downsample to max 1024px for memory efficiency
-        const THUMBNAIL_MAX = 1024;
-        const frameImage = currentImage.get(); // create a copy
-        if (frameImage.width > THUMBNAIL_MAX || frameImage.height > THUMBNAIL_MAX) {
-            const scale = THUMBNAIL_MAX / Math.max(frameImage.width, frameImage.height);
-            frameImage.resize(Math.floor(frameImage.width * scale), Math.floor(frameImage.height * scale));
-        }
-
-        drawingConfig.update((state) => ({
-            ...state,
-            imageFrameArray: [...(state.imageFrameArray || []), frameImage],
-        }));
-        if ($drawingConfig.isFrameView) resetAnimation();
+        appendFrame(currentImage, resetAnimation);
     }
 
     export function clearLastImageFrame() {
-        drawingConfig.update((state) => {
-            const updatedArray = state.imageFrameArray && state.imageFrameArray.length > 0 ? state.imageFrameArray.slice(0, -1) : []; // Ensure it's always an array
-            return {
-                ...state,
-                imageFrameArray: updatedArray,
-            };
-        });
+        clearLastFrame();
     }
 
     export function clearImageFrameArray() {
-        drawingConfig.update((state) => ({
-            ...state,
-            imageFrameArray: [],
-        }));
+        clearAllFrames();
     }
 
     export function resolveImage() {
         if ($drawingConfig.isFrameView) {
-            drawFrameImages();
+            drawFrameImages(p5Instance);
         } else {
             drawSingleImage();
-        }
-    }
-
-    export function drawFrameImages() {
-        const images = $drawingConfig.imageFrameArray;
-        if (images && images.length > 0) {
-            const canvas = { width: p5Instance.width, height: p5Instance.height };
-            const totalImages = images.length;
-            images.forEach((img, index) => {
-                const { scaledWidth, scaledHeight } = getScaledImgDimensions(img, canvas, true, totalImages);
-                const { x, y } = getScaledXAndY(canvas, index, totalImages);
-                p5Instance.image(img, x, y, scaledWidth, scaledHeight);
-            });
         }
     }
 
@@ -233,11 +199,7 @@
     }
 
     export function setVideo(video: HTMLVideoElement) {
-        drawingConfig.update((state) => ({
-            ...state,
-            videoTime: 0,
-        }));
-
+        resetVideoTime();
         removeCurImage();
         removeCurVideo();
         video.loop = false;
@@ -257,59 +219,20 @@
 
     export function setImage(imagePath: string) {
         removeCurVideo();
-        console.log("Loading image from path:", imagePath);
-        p5Instance.loadImage(
-            imagePath,
-            (p5Img: p5.Image) => {
-                // Downsample large images to max 2048px for better performance
-                const MAX_DIMENSION = 2048;
-                if (p5Img.width > MAX_DIMENSION || p5Img.height > MAX_DIMENSION) {
-                    const scale = MAX_DIMENSION / Math.max(p5Img.width, p5Img.height);
-                    p5Img.resize(Math.floor(p5Img.width * scale), Math.floor(p5Img.height * scale));
-                }
-                drawingConfig.update((state) => ({
-                    ...state,
-                    imageElement: p5Img,
-                }));
-                resetAnimation();
-            },
-            (e) => {
-                alert("Error loading image file. Please make sure it is correctly formatted as a PNG or JPG image file.");
-                console.log(e);
-            }
-        );
+        loadAndSetImage(p5Instance, imagePath, resetAnimation);
     }
 
     export function resetVideo() {
-        if (videoHtmlElement) {
-            videoHtmlElement.currentTime = 0;
-            videoHtmlElement.pause();
-        }
+        resetVideoPlayback(videoHtmlElement);
     }
 
     export function removeCurVideo() {
-        if (videoElement) {
-            console.log("Cleaning up previous video element");
-            try {
-                const videoElt = (videoElement as any).elt;
-                if (videoElt) {
-                    videoElt.pause();
-                    videoElt.currentTime = 0;
-                }
-                (videoElement as any).remove();
-                videoElement = null; // Nullify after removal
-            } catch (e) {
-                console.warn("Error cleaning up previous video:", e);
-            }
-        }
+        videoElement = cleanupVideoElement(videoElement);
     }
 
     export function removeCurImage() {
         if ($drawingConfig.imageElement) {
-            drawingConfig.update((state) => ({
-                ...state,
-                imageElement: null,
-            }));
+            clearImage();
         }
     }
 </script>
