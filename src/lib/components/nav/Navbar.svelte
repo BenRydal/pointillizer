@@ -77,6 +77,12 @@
         }
     }
 
+    function tryExample() {
+        const modal = document.getElementById("help_modal");
+        if (modal instanceof HTMLDialogElement) modal.close();
+        onSelectExample("example-1");
+    }
+
     function toggleFrameView() {
         drawingConfig.update((state) => ({
             ...state,
@@ -388,99 +394,90 @@
             <IconHelp class="text-xl" /> Pointillizer
         </h3>
 
-        <div class="space-y-4 text-base">
+        <div class="space-y-4 text-lg">
             <p>
-                Welcome to the <strong>Pointillizer</strong>! This interactive tool lets you apply the artistic
-                technique of pointillism to visualize and experience images and video in playful, dynamic ways.
+                Welcome to the Pointillizer! This open-source tool lets you create playful animations to
+                visualize and experience images and video in new ways.
             </p>
 
-            <ul class="space-y-2">
-                <li class="flex items-start gap-2">
-                    <IconUpload class="text-xl mt-1" />
+            <ul class="space-y-3">
+                <li class="flex items-start gap-3">
+                    <IconUpload class="text-xl mt-0.5 flex-shrink-0" />
+                    <span><strong>Load</strong> an image, video, or example</span>
+                </li>
+                <li class="flex items-start gap-3">
+                    <IconPlayCircle class="text-xl mt-0.5 flex-shrink-0" />
                     <span>
-                        <strong>Upload</strong> an <strong>image</strong> or <strong>video</strong>, or select an
-                        <strong>example dataset</strong>.
+                        <strong>Watch</strong> it pointillize, then
+                        <span class="inline-flex items-center gap-0.5">pause <IconPause class="text-base" /></span>,
+                        <span class="inline-flex items-center gap-0.5">reset <IconRefresh class="text-base" /></span>, or
+                        <span class="inline-flex items-center gap-0.5">reveal <IconImage class="text-base" /></span>
                     </span>
                 </li>
-                <li class="flex items-start gap-2">
-                    <IconPlayCircle class="text-xl mt-1" />
-                    <span>
-                        Your image will <strong>start pointillizing</strong> automatically. Use the top menu to
-                        <strong class="inline-flex items-center gap-1">
-                            pause
-                            <IconPause class="text-base" />
-                        </strong>,
-                        <strong class="inline-flex items-center gap-1">
-                            reset
-                            <IconRefresh class="text-base" />
-                        </strong>, or
-                        <strong class="inline-flex items-center gap-1">
-                            resolve
-                            <IconImage class="text-base" />
-                        </strong> the image.
-                    </span>
+                <li class="flex items-start gap-3">
+                    <IconSettings class="text-xl mt-0.5 flex-shrink-0" />
+                    <span><strong>Customize</strong> speed, dot size, and shape</span>
                 </li>
-
-                <li class="flex items-start gap-2">
-                    <IconSettings class="text-xl mt-1" />
-                    <span>
-                        <strong>Adjust</strong> the <em>animation speed</em>, <em>dot size</em>, and other settings in
-                        the <strong>settings</strong> menu.
-                    </span>
+                <li class="flex items-start gap-3">
+                    <IconLayoutGrid class="text-xl mt-0.5 flex-shrink-0" />
+                    <span><strong>Save frames</strong> to compare side-by-side</span>
                 </li>
-                <li class="flex items-start gap-2">
-                    <IconLayoutGrid class="text-xl mt-1" />
+                <li class="flex items-start gap-3">
+                    <IconKeyboard class="text-xl mt-0.5 flex-shrink-0" />
                     <span>
-                        Use the <strong>frame view menu</strong> to <em>save images</em> or <em>video frames</em> and compare
-                        them side-by-side.
-                    </span>
-                </li>
-                <li class="flex items-start gap-2">
-                    <IconKeyboard class="text-xl mt-1" />
-                    <span>
-                        Try using keyboard shortcuts like
-                        <kbd class="kbd kbd-sm">space</kbd> to play/pause,
-                        <kbd class="kbd kbd-sm">r</kbd> to reset the canvas, or
-                        <kbd class="kbd kbd-sm">i</kbd> to resolve the image.
+                        <strong>Shortcuts:</strong>
+                        <kbd class="kbd kbd-sm">space</kbd> play/pause,
+                        <kbd class="kbd kbd-sm">r</kbd> reset,
+                        <kbd class="kbd kbd-sm">i</kbd> reveal
                     </span>
                 </li>
             </ul>
 
-            <p class="text-success font-medium flex items-center gap-2">
-                <IconPrivacyTip class="text-xl" />
-                All your data stays local on your device. Nothing is uploaded or stored externally.
-            </p>
+            <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-3 flex items-center gap-2 text-sm">
+                <IconPrivacyTip class="text-lg text-emerald-600 flex-shrink-0" />
+                <span class="text-emerald-800">
+                    <strong>Privacy:</strong> Everything runs in your browser. No data is uploaded or transmitted.
+                </span>
+            </div>
 
-            <p class="text-center">
+            <div class="flex justify-center gap-2">
                 <a href="https://youtu.be/JizqVOjp73g" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">
-                    <IconPlayArrow class="text-lg" /> Watch Demonstration Video
+                    <IconPlayArrow class="text-lg" /> Watch Demo
                 </a>
-            </p>
+                <button class="btn btn-ghost" on:click={tryExample}>
+                    <IconPlayCircle class="text-lg" /> Try an Example
+                </button>
+            </div>
         </div>
 
-        <div class="text-sm text-base-content/70 mt-6 italic space-y-2">
-            <p>
-                The Pointillizer is an <a
-                    href="https://github.com/BenRydal/pointillizer"
-                    class="link link-primary"
-                    target="_blank">open-source project</a
-                >
-                built with Svelte and p5.js licensed under GNU GPLv3, developed by Ben Rydal Shapiro, Deborah Silvis, Edwin
-                Zhao, and others with support from the National Science Foundation. Special thanks to
-                <a href="https://thecodingtrain.com" class="link link-primary" target="_blank">Dan Shiffman</a>
-                and the <a href="https://p5js.org" class="link link-primary" target="_blank">p5.js community</a> for inspiration.
-                Sample image data from Photography Project UK; rights remain with original creators. If using Pointillizer
-                in your research, kindly reference:
-            </p>
-            <p>
-                Shapiro, B.R., Silvis, D., & Hall, R. (2025). Visualization as Theory and Experience: Interactive
-                Qualitative Data Visualization for the Learning Sciences. Journal of the Learning Sciences. <a
-                    href="https://doi.org/10.1080/10508406.2025.2537945"
-                    class="link link-primary"
-                    target="_blank">https://doi.org/10.1080/10508406.2025.2537945</a
-                >
-            </p>
-        </div>
+        <details class="mt-6">
+            <summary class="cursor-pointer text-sm text-base-content/60 hover:text-base-content">
+                Credits & Citation
+            </summary>
+            <div class="text-sm text-base-content/70 mt-3 italic space-y-2">
+                <p>
+                    The Pointillizer is an <a
+                        href="https://github.com/BenRydal/pointillizer"
+                        class="link link-primary"
+                        target="_blank">open-source project</a
+                    >
+                    built with Svelte and p5.js licensed under GNU GPLv3, developed by Ben Rydal Shapiro, Deborah Silvis,
+                    Edwin Zhao, and others with support from the National Science Foundation. Special thanks to
+                    <a href="https://thecodingtrain.com" class="link link-primary" target="_blank">Dan Shiffman</a>
+                    and the <a href="https://p5js.org" class="link link-primary" target="_blank">p5.js community</a> for
+                    inspiration. Sample image data from Photography Project UK; rights remain with original creators. If
+                    using Pointillizer in your research, kindly reference:
+                </p>
+                <p>
+                    Shapiro, B.R., Silvis, D., & Hall, R. (2025). Visualization as Theory and Experience: Interactive
+                    Qualitative Data Visualization for the Learning Sciences. Journal of the Learning Sciences. <a
+                        href="https://doi.org/10.1080/10508406.2025.2537945"
+                        class="link link-primary"
+                        target="_blank">https://doi.org/10.1080/10508406.2025.2537945</a
+                    >
+                </p>
+            </div>
+        </details>
 
         <div class="modal-action mt-6">
             <a href="https://forms.gle/7BenvArUhixRUAtn8" target="_blank" class="btn btn-ghost"> Feedback </a>
