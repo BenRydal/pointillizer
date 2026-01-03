@@ -132,7 +132,7 @@
                 <IconSliders class="w-5 h-5" />
                 Settings
             </div>
-            <ul tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-[1] w-80 p-4 shadow mt-4">
+            <ul tabindex="0" role="menu" class="dropdown-content menu bg-base-100 rounded-box z-[1] w-80 p-4 shadow mt-4">
                 <!-- Animation Speed Slider -->
                 <label class="label cursor-pointer flex-col items-start gap-2 w-full">
                     <span class="label-text w-full">Animation Speed: {$drawingConfig.animationSpeed} x</span>
@@ -155,8 +155,8 @@
                 </label>
 
                 <!-- Shape Selector -->
-                <div class="mt-4 w-full">
-                    <label class="label-text mb-2 block">Shape</label>
+                <div class="mt-4 w-full" role="group" aria-labelledby="shape-label">
+                    <span id="shape-label" class="label-text mb-2 block">Shape</span>
                     <div class="flex gap-2 flex-wrap">
                         {#each shapeOptions as shape}
                             <button class={`btn btn-sm btn-ghost border rounded-md p-2 ${$drawingConfig.shape === shape.name ? "bg-primary text-primary-content" : ""}`} on:click={() => drawingConfig.update((c) => ({ ...c, shape: shape.name }))} aria-label={shape.name} title={shape.name}>
@@ -182,10 +182,10 @@
                 Frame View
             </div>
 
-            <ul tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-[1] w-80 p-4 shadow mt-4">
+            <ul tabindex="0" role="menu" class="dropdown-content menu bg-base-100 rounded-box z-[1] w-80 p-4 shadow mt-4">
                 <!-- Buttons Section -->
-                <li class="flex gap-2 pb-2 border-b border-gray-300">
-                    <button class="btn btn-sm btn-outline w-full flex items-center gap-2 text-gray-800 border-gray-300 hover:bg-gray-200" on:click={toggleFrameView} title={frameViewIcon ? "Hide Frame View" : "Show Frame View"}>
+                <li class="flex gap-2 pb-2 border-b border-gray-300" role="none">
+                    <button class="btn btn-sm btn-outline w-full flex items-center gap-2 text-gray-800 border-gray-300 hover:bg-gray-200" on:click={toggleFrameView} title={frameViewIcon ? "Hide Frame View" : "Show Frame View"} role="menuitem">
                         {#if !frameViewIcon}
                             <IconVisibility class="w-5 h-5" />
                             Show Frame View
@@ -224,10 +224,10 @@
                 <IconDatabase class="w-5 h-5" />
                 Example Data
             </div>
-            <ul tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-[1] w-80 p-4 shadow mt-4">
+            <ul tabindex="0" role="menu" class="dropdown-content menu bg-base-100 rounded-box z-[1] w-80 p-4 shadow mt-4">
                 <!-- Example Data Options -->
-                <li class="mb-2">
-                    <button class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200" on:click={() => onSelectExample("example-1")}>Kindergarten Activity</button>
+                <li class="mb-2" role="none">
+                    <button class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200" on:click={() => onSelectExample("example-1")} role="menuitem">Kindergarten Activity</button>
                 </li>
                 <li class="mb-2">
                     <button class="btn btn-sm btn-outline w-full text-gray-800 border-gray-300 hover:bg-gray-200" on:click={() => onSelectExample("example-2")}>Museum Exhibit</button>
