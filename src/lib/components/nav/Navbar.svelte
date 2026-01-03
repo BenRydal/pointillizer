@@ -149,8 +149,9 @@
 
         <!-- Settings Dropdown -->
         <div class="dropdown dropdown-end">
-            <div tabindex="0" role="button" class="btn btn-ghost" title="Settings">
+            <div tabindex="0" role="button" class="btn btn-ghost gap-1 text-sm" title="Settings">
                 <IconSettings class="w-5 h-5" />
+                <span class="font-normal">{$drawingConfig.animationSpeed}x · {$drawingConfig.dotSize}px</span>
             </div>
             <ul
                 tabindex="0"
