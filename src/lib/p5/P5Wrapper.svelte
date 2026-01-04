@@ -3,6 +3,7 @@
     import type p5 from "p5";
     import { onMount } from "svelte";
     import { drawingConfig } from "../stores/drawingConfig";
+    import { resetTimer } from "../stores/timerStore";
     import { createP5Video } from "./features/video";
     import VideoControls from "../components/video/VideoControls.svelte";
 
@@ -52,7 +53,7 @@
     onMount(() => {
         const cleanupKeyboard = setupKeyboardHandlers({
             onToggleLoop: () => toggleLoop(p5Instance),
-            onReset: () => resetCanvas(p5Instance),
+            onReset: resetAnimation,
             onResolve: resolveImage,
         });
 
@@ -152,6 +153,7 @@
     }
 
     export function resetAnimation() {
+        resetTimer();
         resetCanvas(p5Instance);
     }
 
@@ -169,11 +171,15 @@
         videoElement = createP5Video(p5Instance, video.src);
         p5Instance?.redraw();
         resetVideo();
+        resetTimer();
     }
 
     export function setImage(path: string) {
         removeCurVideo();
-        loadAndSetImage(p5Instance, path, () => resetCanvas(p5Instance));
+        loadAndSetImage(p5Instance, path, () => {
+            resetCanvas(p5Instance);
+            resetTimer();
+        });
     }
 
     export function addImageToFrameArray(path: string) {

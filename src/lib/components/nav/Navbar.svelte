@@ -16,8 +16,9 @@
     import IconDeleteForeverOutline from "~icons/material-symbols/delete-forever-outline";
     import IconImageSearch from "~icons/material-symbols/image-search-outline";
 
-    import { onMount } from "svelte";
+    import { onMount, onDestroy } from "svelte";
     import { drawingConfig } from "$lib/stores/drawingConfig";
+    import { timerState, formatTime, pauseTimer, resumeTimer, resetTimer } from "$lib/stores/timerStore";
     import UploadModal from "$lib/components/upload/UploadModal.svelte";
     import HelpModal from "$lib/components/nav/HelpModal.svelte";
     import SettingsPanel from "$lib/components/nav/SettingsPanel.svelte";
@@ -48,14 +49,45 @@
     let uploadModal: UploadModal;
     let helpModal: HelpModal;
     let currentExampleId: string | null = null;
+    let displayTime = "00:00";
+    let timerInterval: ReturnType<typeof setInterval> | null = null;
 
     $: currentExampleName = EXAMPLES.find((e) => e.id === currentExampleId)?.name ?? null;
+
+    // Update display time based on timer state
+    function updateDisplayTime() {
+        const state = $timerState;
+        if (!state.isRunning || !state.startTime) {
+            displayTime = formatTime(state.pausedElapsed);
+        } else {
+            displayTime = formatTime(state.pausedElapsed + (Date.now() - state.startTime));
+        }
+    }
+
+    // Start/stop interval based on timer running state
+    $: if ($timerState.isRunning) {
+        if (!timerInterval) {
+            timerInterval = setInterval(updateDisplayTime, 100);
+        }
+    } else {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+        updateDisplayTime();
+    }
     $: imageFrameCount = $drawingConfig.imageFrameArray?.length || 0;
     $: isRevealing = $drawingConfig.isRevealImage || false;
     $: frameViewIcon = $drawingConfig.isFrameView || false;
 
     onMount(() => {
         helpModal.open();
+    });
+
+    onDestroy(() => {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+        }
     });
 
     function selectExample(id: string) {
@@ -68,7 +100,7 @@
             ...state,
             isFrameView: !state.isFrameView,
         }));
-        onReset();
+        handleReset();
     }
 
     function toggleReveal() {
@@ -80,7 +112,22 @@
 
     function togglePause() {
         pauseIcon = !pauseIcon;
+        if (pauseIcon) {
+            resumeTimer();
+        } else {
+            pauseTimer();
+        }
         onPause();
+    }
+
+    function handleReset() {
+        resetTimer();
+        onReset();
+        // If paused, resume the animation so it matches the timer state
+        if (!pauseIcon) {
+            pauseIcon = true;
+            onPause(); // Toggle loop back to running
+        }
     }
 </script>
 
@@ -114,12 +161,13 @@
                 </details>
             </li>
             <div class="divider my-1"></div>
+            <li class="menu-title text-xs font-mono text-base-content/70 px-4 py-1">{displayTime}</li>
             <li>
                 <button on:click={togglePause}>
                     {#if pauseIcon}<IconPause class="w-5 h-5" /> Pause{:else}<IconPlayArrow class="w-5 h-5" /> Play{/if}
                 </button>
             </li>
-            <li><button on:click={onReset}><IconRefresh class="w-5 h-5" /> Reset</button></li>
+            <li><button on:click={handleReset}><IconRefresh class="w-5 h-5" /> Reset</button></li>
             <li><button on:click={onResolve}><IconImage class="w-5 h-5" /> Reveal</button></li>
             <li><button on:click={toggleReveal}><IconImageSearch class="w-5 h-5" /> Highlight</button></li>
             <li>
@@ -184,6 +232,8 @@
         <div class="w-px h-6 bg-base-300"></div>
 
         <!-- PLAYBACK GROUP -->
+        <span class="font-mono text-sm text-base-content/70 min-w-[3.5rem] text-center">{displayTime}</span>
+
         <button
             class={`btn btn-ghost transition-colors duration-200 ${!pauseIcon ? ACTIVE_HIGHLIGHT : ""}`}
             on:click={togglePause}
@@ -196,7 +246,7 @@
             {/if}
         </button>
 
-        <button class="btn btn-ghost" on:click={onReset} title="Reset the canvas">
+        <button class="btn btn-ghost" on:click={handleReset} title="Reset the canvas">
             <IconRefresh class="w-5 h-5" />
         </button>
 
