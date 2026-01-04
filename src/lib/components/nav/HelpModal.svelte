@@ -131,7 +131,7 @@
                             class="absolute inset-0 border-4 border-base-300/50 group-hover:border-primary/40 transition-colors"
                         ></div>
                         <img
-                            src="/data/{example.id}.png"
+                            src="/data/thumbs/{example.id}.webp"
                             alt={example.name}
                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         />
