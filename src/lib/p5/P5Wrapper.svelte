@@ -33,6 +33,7 @@
     } from "./utils/media";
     // Import type extensions for p5.MediaElement
     import "./utils/types";
+    import type { PointillizeConfig } from "./utils/types";
 
     // State
     let containerDiv: HTMLDivElement;
@@ -80,16 +81,15 @@
                 animationSpeed: $drawingConfig.animationSpeed,
                 dotSize: $drawingConfig.dotSize,
                 shape: $drawingConfig.shape,
+                isSelectiveColorEnabled: $drawingConfig.isSelectiveColorEnabled,
+                dominantColors: $drawingConfig.dominantColors,
+                colorTolerance: $drawingConfig.colorTolerance,
             };
 
             $drawingConfig.isFrameView ? renderFrameView(config) : renderNormalView(config);
         };
 
-        function renderNormalView(config: {
-            animationSpeed: number;
-            dotSize: number;
-            shape: typeof $drawingConfig.shape;
-        }) {
+        function renderNormalView(config: PointillizeConfig) {
             const image = videoElement?.get() ?? $drawingConfig.imageElement;
             if (!image) return;
 
@@ -107,11 +107,7 @@
             }
         }
 
-        function renderFrameView(config: {
-            animationSpeed: number;
-            dotSize: number;
-            shape: typeof $drawingConfig.shape;
-        }) {
+        function renderFrameView(config: PointillizeConfig) {
             const frames = $drawingConfig.imageFrameArray;
             if (!frames?.length) return;
 

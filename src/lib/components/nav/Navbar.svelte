@@ -111,6 +111,22 @@
         pauseIcon = !pauseIcon;
         onPause();
     }
+
+    function toggleColorEnabled(index: number) {
+        drawingConfig.update((state) => ({
+            ...state,
+            dominantColors: state.dominantColors.map((color, i) =>
+                i === index ? { ...color, enabled: !color.enabled } : color
+            ),
+        }));
+    }
+
+    function setAllColors(enabled: boolean) {
+        drawingConfig.update((state) => ({
+            ...state,
+            dominantColors: state.dominantColors.map((c) => ({ ...c, enabled })),
+        }));
+    }
 </script>
 
 <div class="navbar bg-base-100 h-16">
@@ -198,6 +214,35 @@
                                 </button>
                             {/each}
                         </li>
+                        <li class="menu-title mt-2">Color Filter</li>
+                        <li class="flex items-center justify-between px-2">
+                            <span class="text-sm">Enabled</span>
+                            <input
+                                type="checkbox"
+                                class="toggle toggle-sm toggle-primary"
+                                checked={$drawingConfig.isSelectiveColorEnabled}
+                                on:change={() =>
+                                    drawingConfig.update((c) => ({
+                                        ...c,
+                                        isSelectiveColorEnabled: !c.isSelectiveColorEnabled,
+                                    }))}
+                                disabled={$drawingConfig.dominantColors.length === 0}
+                            />
+                        </li>
+                        {#if $drawingConfig.dominantColors.length > 0}
+                            <li class="grid grid-cols-4 gap-1 p-2">
+                                {#each $drawingConfig.dominantColors as color, i}
+                                    <button
+                                        class="w-8 h-8 rounded border-2 {color.enabled
+                                            ? 'border-primary'
+                                            : 'border-base-300 opacity-40'}"
+                                        style="background-color: rgb({color.r}, {color.g}, {color.b})"
+                                        on:click={() => toggleColorEnabled(i)}
+                                        disabled={!$drawingConfig.isSelectiveColorEnabled}
+                                    ></button>
+                                {/each}
+                            </li>
+                        {/if}
                     </ul>
                 </details>
             </li>
@@ -342,6 +387,79 @@
                             </button>
                         {/each}
                     </div>
+                </div>
+
+                <div class="divider my-2"></div>
+
+                <!-- Color Filter -->
+                <div class="w-full" role="group" aria-labelledby="selective-color-label">
+                    <div class="flex items-center justify-between mb-2">
+                        <span id="selective-color-label" class="label-text">Color Filter</span>
+                        <input
+                            type="checkbox"
+                            class="toggle toggle-sm toggle-primary"
+                            checked={$drawingConfig.isSelectiveColorEnabled}
+                            on:change={() =>
+                                drawingConfig.update((c) => ({
+                                    ...c,
+                                    isSelectiveColorEnabled: !c.isSelectiveColorEnabled,
+                                }))}
+                            disabled={$drawingConfig.dominantColors.length === 0}
+                        />
+                    </div>
+
+                    {#if $drawingConfig.dominantColors.length > 0}
+                        <div class="grid grid-cols-4 gap-2 mt-2">
+                            {#each $drawingConfig.dominantColors as color, i}
+                                <button
+                                    class="relative w-10 h-10 rounded border-2 transition-all {color.enabled
+                                        ? 'border-primary shadow-md'
+                                        : 'border-base-300 opacity-40'}"
+                                    style="background-color: rgb({color.r}, {color.g}, {color.b})"
+                                    on:click={() => toggleColorEnabled(i)}
+                                    disabled={!$drawingConfig.isSelectiveColorEnabled}
+                                    title="{color.percentage.toFixed(1)}% of image"
+                                >
+                                    {#if color.enabled && $drawingConfig.isSelectiveColorEnabled}
+                                        <span class="absolute -top-1 -right-1 w-3 h-3 bg-primary rounded-full"></span>
+                                    {/if}
+                                </button>
+                            {/each}
+                        </div>
+
+                        <div class="flex gap-1 mt-2">
+                            <button class="btn btn-xs" on:click={() => setAllColors(true)}>All</button>
+                            <button class="btn btn-xs" on:click={() => setAllColors(false)}>None</button>
+                        </div>
+
+                        {#if $drawingConfig.isSelectiveColorEnabled}
+                            <div class="mt-3 w-full">
+                                <span class="label-text text-xs">Color Tolerance</span>
+                                <input
+                                    type="range"
+                                    min="10"
+                                    max="100"
+                                    bind:value={$drawingConfig.colorTolerance}
+                                    class="range range-xs w-full mt-1"
+                                />
+                                <div class="flex justify-between text-xs text-base-content/50 mt-1">
+                                    <span>Strict</span>
+                                    <span>Loose</span>
+                                </div>
+                                <p class="text-xs text-base-content/40 mt-1 text-center">
+                                    {#if $drawingConfig.colorTolerance < 35}
+                                        Exact matches only · more white space
+                                    {:else if $drawingConfig.colorTolerance < 65}
+                                        Balanced
+                                    {:else}
+                                        Similar colors included · fills in more
+                                    {/if}
+                                </p>
+                            </div>
+                        {/if}
+                    {:else}
+                        <p class="text-xs text-base-content/50 mt-2">Load an image to extract colors</p>
+                    {/if}
                 </div>
             </ul>
         </div>

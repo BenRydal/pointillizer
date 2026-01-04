@@ -1,6 +1,7 @@
 import type p5 from "p5";
 import { drawingConfig } from "../../stores/drawingConfig";
 import { toastStore } from "../../stores/toastStore";
+import { extractDominantColors } from "./colorExtraction";
 // Import type extensions for p5.MediaElement
 import "./types";
 
@@ -24,7 +25,13 @@ export function loadAndSetImage(p: p5, path: string, onSuccess: () => void): voi
         path,
         (img: p5.Image) => {
             downsampleImage(img);
-            drawingConfig.update((state) => ({ ...state, imageElement: img }));
+            const dominantColors = extractDominantColors(img);
+            drawingConfig.update((state) => ({
+                ...state,
+                imageElement: img,
+                dominantColors,
+                isSelectiveColorEnabled: false,
+            }));
             onSuccess();
         },
         () => {
@@ -68,10 +75,15 @@ export function loadAndAddToFrameArray(p: p5, path: string): void {
 }
 
 /**
- * Clear the current image
+ * Clear the current image and reset color filter
  */
 export function clearImage(): void {
-    drawingConfig.update((state) => ({ ...state, imageElement: null }));
+    drawingConfig.update((state) => ({
+        ...state,
+        imageElement: null,
+        dominantColors: [],
+        isSelectiveColorEnabled: false,
+    }));
 }
 
 /**

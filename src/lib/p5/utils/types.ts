@@ -33,4 +33,18 @@ export interface PointillizeConfig {
     animationSpeed: number;
     dotSize: number;
     shape: ShapeType;
+    isSelectiveColorEnabled: boolean;
+    dominantColors: DominantColor[];
+    colorTolerance: number;
+}
+
+/**
+ * Represents a dominant color extracted from an image
+ */
+export interface DominantColor {
+    r: number;
+    g: number;
+    b: number;
+    enabled: boolean;
+    percentage: number;
 }

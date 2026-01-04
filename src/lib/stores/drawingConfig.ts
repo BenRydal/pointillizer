@@ -1,5 +1,7 @@
 import { writable } from "svelte/store";
 import type p5 from "p5";
+import type { DominantColor } from "../p5/utils/types";
+
 export type ShapeType = "circle" | "circleOutlined" | "square" | "squareOutlined" | "plus" | "slash";
 
 interface DrawingConfig {
@@ -13,6 +15,9 @@ interface DrawingConfig {
     isFrameView: boolean;
     isRevealImage: boolean;
     shape: ShapeType;
+    dominantColors: DominantColor[];
+    isSelectiveColorEnabled: boolean;
+    colorTolerance: number;
 }
 
 const defaultConfig: DrawingConfig = {
@@ -26,6 +31,9 @@ const defaultConfig: DrawingConfig = {
     isFrameView: false,
     isRevealImage: false,
     shape: "circle",
+    dominantColors: [],
+    isSelectiveColorEnabled: false,
+    colorTolerance: 50,
 };
 
 export const drawingConfig = writable<DrawingConfig>(defaultConfig);

@@ -2,6 +2,7 @@ import type p5 from "p5";
 import type { PointillizeConfig } from "./types";
 import { getScaledImgDimensions, getScaledXAndY, getDeleteButtonPosition, DELETE_BUTTON_SIZE } from "./scaling";
 import { drawShape } from "./shapes";
+import { shouldDrawPixel } from "./colorExtraction";
 
 /**
  * Draw pointillized dots on an image
@@ -20,16 +21,29 @@ export function drawPointillizedImage(
 
     image.loadPixels();
 
-    for (let i = 0; i < config.animationSpeed; i++) {
+    const { dominantColors, colorTolerance, isSelectiveColorEnabled } = config;
+    const filterEnabled = isSelectiveColorEnabled && dominantColors.length > 0;
+
+    // Increase sample rate when filtering to maintain visual density
+    const samplesPerFrame = config.animationSpeed * (filterEnabled ? 3 : 1);
+
+    for (let i = 0; i < samplesPerFrame; i++) {
         const px = Math.floor(p.random(image.width));
         const py = Math.floor(p.random(image.height));
         const idx = 4 * (py * image.width + px);
-        const color = [image.pixels[idx], image.pixels[idx + 1], image.pixels[idx + 2], image.pixels[idx + 3]];
+        const r = image.pixels[idx];
+        const g = image.pixels[idx + 1];
+        const b = image.pixels[idx + 2];
+        const a = image.pixels[idx + 3];
+
+        if (filterEnabled && !shouldDrawPixel(r, g, b, dominantColors, colorTolerance)) {
+            continue;
+        }
 
         const xPos = p.map(px, 0, image.width, x - scaledWidth / 2, x + scaledWidth / 2);
         const yPos = p.map(py, 0, image.height, y - scaledHeight / 2, y + scaledHeight / 2);
 
-        drawShape(p, config.shape, xPos, yPos, config.dotSize, color);
+        drawShape(p, config.shape, xPos, yPos, config.dotSize, [r, g, b, a]);
     }
 }
 
