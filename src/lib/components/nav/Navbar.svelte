@@ -63,6 +63,8 @@
     let pauseIcon = true;
     let uploadModal: UploadModal;
     let currentExampleId: string | null = null;
+    let showCredits = false;
+
     $: currentExampleName = EXAMPLES.find((e) => e.id === currentExampleId)?.name ?? null;
     $: imageFrameCount = $drawingConfig.imageFrameArray?.length || 0;
     $: isRevealing = $drawingConfig.isRevealImage || false;
@@ -530,7 +532,7 @@
 </div>
 
 <dialog id="help_modal" class="modal">
-    <div class="modal-box w-11/12 max-w-4xl p-0 overflow-hidden bg-white relative">
+    <div class="modal-box w-11/12 max-w-4xl max-h-[90vh] p-0 overflow-y-auto bg-white relative">
         <!-- Decorative dots pattern - full background -->
         <div class="absolute inset-0 opacity-[0.03] pointer-events-none">
             <svg width="100%" height="100%" class="w-full h-full">
@@ -649,14 +651,6 @@
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div class="flex flex-wrap items-center gap-4 text-xs text-base-content/50">
                     <a
-                        href="https://youtu.be/JizqVOjp73g"
-                        target="_blank"
-                        class="hover:text-base-content transition-colors flex items-center gap-1"
-                    >
-                        <IconPlayCircle class="w-4 h-4" /> Video tutorial
-                    </a>
-                    <span class="text-base-300">·</span>
-                    <a
                         href="https://github.com/BenRydal/pointillizer"
                         target="_blank"
                         class="hover:text-base-content transition-colors"
@@ -671,17 +665,31 @@
                     >
                         Feedback
                     </a>
+                    <span class="text-base-300">·</span>
+                    <button
+                        type="button"
+                        class="hover:text-base-content transition-colors"
+                        on:click={() => (showCredits = !showCredits)}
+                    >
+                        Credits & Citation
+                    </button>
                 </div>
-                <form method="dialog">
-                    <button class="btn btn-primary btn-sm">Start Pointillizing</button>
-                </form>
+                <div class="flex items-center gap-2">
+                    <a
+                        href="https://youtu.be/JizqVOjp73g"
+                        target="_blank"
+                        class="btn btn-ghost btn-sm flex items-center gap-1"
+                    >
+                        <IconPlayCircle class="w-4 h-4" /> Watch Tutorial
+                    </a>
+                    <form method="dialog">
+                        <button class="btn btn-primary btn-sm">Start Pointillizing</button>
+                    </form>
+                </div>
             </div>
 
-            <details class="mt-3">
-                <summary class="text-xs text-base-content/40 cursor-pointer hover:text-base-content/60 transition-colors">
-                    Credits & Citation
-                </summary>
-                <div class="mt-2 text-xs text-base-content/60 leading-relaxed space-y-2">
+            {#if showCredits}
+                <div class="text-xs text-base-content/60 leading-relaxed space-y-2 mt-3">
                     <p>
                         The Pointillizer is an open-source project built with Svelte and p5.js, licensed under GNU GPLv3.
                         Developed by Ben Rydal Shapiro, Deborah Silvis, Edwin Zhao, and others with support from the
@@ -693,12 +701,12 @@
                     <p>
                         <strong>Citation:</strong> Shapiro, B.R., Silvis, D., & Hall, R. (2025). Visualization as Theory
                         and Experience. <em>Journal of the Learning Sciences.</em>
-                        <a href="https://doi.org/10.1080/10508406.2025.2537945" target="_blank" class="link"
-                            >https://doi.org/10.1080/10508406.2025.2537945</a
+                        DOI: <a href="https://doi.org/10.1080/10508406.2025.2537945" target="_blank" class="link"
+                            >10.1080/10508406.2025.2537945</a
                         >
                     </p>
                 </div>
-            </details>
+            {/if}
         </div>
     </div>
 
