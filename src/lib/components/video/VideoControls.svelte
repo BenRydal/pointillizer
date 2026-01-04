@@ -11,8 +11,6 @@
     let progress = 0;
     let duration = 0;
     let currentTime = 0;
-    let isDraggingProgress = false;
-    let progressBarElement: HTMLProgressElement;
     let isMuted = true;
 
     function updateDuration() {
@@ -22,7 +20,7 @@
     }
 
     function updateProgress() {
-        if (!isDraggingProgress && videoElement) {
+        if (videoElement) {
             if (!isNaN(videoElement.duration) && videoElement.duration > 0) {
                 progress = (videoElement.currentTime / videoElement.duration) * 100;
                 currentTime = videoElement.currentTime;
@@ -33,17 +31,11 @@
         }
     }
 
-    function handleProgressBarClick(e: MouseEvent) {
-        if (!videoElement || !progressBarElement) return;
-
-        const rect = progressBarElement.getBoundingClientRect();
-        const pos = (e.clientX - rect.left) / rect.width;
-        videoElement.currentTime = pos * videoElement.duration;
-    }
-
-    function handleProgressBarDrag(e: MouseEvent) {
-        if (isDraggingProgress && progressBarElement) {
-            handleProgressBarClick(e);
+    function handleSeek(e: Event) {
+        const target = e.target as HTMLInputElement;
+        const value = parseFloat(target.value);
+        if (videoElement && !isNaN(videoElement.duration)) {
+            videoElement.currentTime = (value / 100) * videoElement.duration;
         }
     }
 
@@ -112,11 +104,11 @@
     }
 </script>
 
-<div class="video-controls p-2 rounded-b-lg">
+<div class="absolute bottom-0 left-0 z-10 translate-x-1/2 w-1/2 p-2 rounded-b-lg">
     <div class="w-full flex items-center gap-2">
         <div class="flex items-center gap-2 mr-4">
             <!-- Play/Pause Button -->
-            <button on:click={toggleVideoPlay} class="bg-gray-800 hover:bg-gray-600 text-white p-1 rounded-md flex items-center justify-center w-8 h-8 shadow-md">
+            <button on:click={toggleVideoPlay} class="btn btn-neutral btn-sm btn-square">
                 {#if $drawingConfig.isVideoPlaying}
                     <IconPause class="w-5 h-5" />
                 {:else}
@@ -124,7 +116,7 @@
                 {/if}
             </button>
 
-            <button on:click={toggleVideoMute} class="bg-gray-800 hover:bg-gray-600 text-white p-1 rounded-md flex items-center justify-center w-8 h-8 shadow-md">
+            <button on:click={toggleVideoMute} class="btn btn-neutral btn-sm btn-square">
                 {#if isMuted}
                     <IconVolumeOff class="w-5 h-5" />
                 {:else}
@@ -133,7 +125,11 @@
             </button>
 
             <!-- Pointillize Button -->
-            <button on:click={() => drawingConfig.update((config) => ({ ...config, isVideoPointillize: !config.isVideoPointillize }))} class="bg-gray-800 hover:bg-gray-600 text-white px-2 py-1 rounded-md flex items-center justify-center shadow-md text-sm">
+            <button
+                on:click={() =>
+                    drawingConfig.update((config) => ({ ...config, isVideoPointillize: !config.isVideoPointillize }))}
+                class="btn btn-neutral btn-sm"
+            >
                 {#if $drawingConfig.isVideoPointillize}
                     Resolve
                 {:else}
@@ -141,26 +137,20 @@
                 {/if}
             </button>
         </div>
-        <progress bind:this={progressBarElement} class="progress progress-secondary flex-1 cursor-pointer" value={progress} max="100" on:mousedown={() => (isDraggingProgress = true)} on:mousemove={handleProgressBarDrag} on:mouseup={() => (isDraggingProgress = false)} on:mouseleave={() => (isDraggingProgress = false)} on:click={handleProgressBarClick} />
+        <input
+            type="range"
+            min="0"
+            max="100"
+            step="0.1"
+            value={progress}
+            on:input={handleSeek}
+            class="range range-secondary flex-1 cursor-pointer"
+            aria-label="Video progress"
+        />
     </div>
 
-    <div class="flex justify-between items-center mt-1 text-lg text-gray-800">
+    <div class="flex justify-between items-center mt-1 text-lg text-base-content">
         <span>{formatTime(currentTime)}</span>
         <span>{formatTime(duration)}</span>
     </div>
 </div>
-
-<style>
-    .video-controls {
-        position: absolute;
-        bottom: 0;
-        left: 0;
-        z-index: 10;
-        transform: translateX(50%);
-        width: 50%;
-    }
-
-    progress:focus {
-        outline: none;
-    }
-</style>

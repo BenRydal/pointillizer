@@ -1,73 +1,38 @@
 import type p5 from "p5";
 import { drawingConfig } from "../../stores/drawingConfig";
+import { extractDominantColors } from "../utils/colorExtraction";
 
-export function setupVideo(p5: p5) {
-    const setVideo = (video: HTMLVideoElement) => {
-        const p5Vid = p5.createVideo([video.src]);
-        const videoElt = p5Vid.elt as HTMLVideoElement;
+export function createP5Video(p5: p5, videoSrc: string): p5.MediaElement {
+    const p5Vid = p5.createVideo([videoSrc]);
+    const videoElt = p5Vid.elt as HTMLVideoElement;
 
-        // Ensure all properties are set correctly
-        videoElt.loop = false;
-        videoElt.currentTime = 0;
+    videoElt.loop = false;
+    p5Vid.hide();
+    p5Vid.volume(0);
 
-        // Make sure metadata is loaded to get duration correctly
-        videoElt.addEventListener("loadedmetadata", () => {
-            // Reset the video time to ensure timeline updates
-            drawingConfig.update((state) => ({
-                ...state,
-                videoTime: 0,
-            }));
-        });
+    // When video is ready, seek to show first frame
+    videoElt.addEventListener("canplay", () => (videoElt.currentTime = 0.1), { once: true });
 
-        // Force load to trigger proper timeline setup
-        videoElt.load();
-
-        // Set a small initial time to show the first frame
-        setTimeout(() => {
-            try {
-                videoElt.currentTime = 0.1;
-            } catch (e) {
-                console.warn("Could not set initial currentTime", e);
-            }
-        }, 50);
-
-        p5Vid.elt.addEventListener("loadeddata", () => {
-            if (p5.draw) {
+    // After seek completes, redraw and extract colors
+    videoElt.addEventListener(
+        "seeked",
+        () => {
+            requestAnimationFrame(() => {
                 p5.redraw();
-            }
-
-            let frameCount = 0;
-            const tempDraw = () => {
-                frameCount++;
-                p5.redraw();
-                if (frameCount < 3) {
-                    requestAnimationFrame(tempDraw);
+                const frame = p5Vid.get();
+                if (frame?.width > 0 && frame?.height > 0) {
+                    const dominantColors = extractDominantColors(frame);
+                    drawingConfig.update((s) => ({ ...s, dominantColors, isSelectiveColorEnabled: false }));
                 }
-            };
-            requestAnimationFrame(tempDraw);
-        });
+            });
+        },
+        { once: true }
+    );
 
-        p5Vid.hide();
-        p5Vid.volume(0);
+    // Sync video state with store
+    videoElt.onplay = () => drawingConfig.update((s) => ({ ...s, isVideoPlaying: true }));
+    videoElt.onpause = () => drawingConfig.update((s) => ({ ...s, isVideoPlaying: false }));
+    videoElt.onended = () => drawingConfig.update((s) => ({ ...s, isVideoPlaying: false }));
 
-        p5Vid.elt.onplay = () => drawingConfig.update((state) => ({ ...state, isVideoPlaying: true }));
-
-        p5Vid.elt.onpause = () =>
-            drawingConfig.update((state) => ({
-                ...state,
-                isVideoPlaying: false,
-            }));
-
-        p5Vid.elt.onended = () =>
-            drawingConfig.update((state) => ({
-                ...state,
-                isVideoPlaying: false,
-            }));
-
-        return p5Vid;
-    };
-
-    return {
-        setVideo,
-    };
+    return p5Vid;
 }

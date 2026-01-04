@@ -1,54 +1,39 @@
 <script lang="ts">
     import P5Wrapper from "../lib/p5/P5Wrapper.svelte";
     import Navbar from "$lib/components/nav/Navbar.svelte";
+    import { drawingConfig } from "$lib/stores/drawingConfig";
     let p5Component: P5Wrapper;
 
-    // NOTE: currently assumes all example files are PNG images
     function handleExampleDropDown(option: string) {
-        if (!option) {
-            console.warn("No example selected.");
+        if (!option) return;
+        p5Component.setImage("/data/" + option + ".png");
+    }
+
+    function handleFilesSelected(files: File[]) {
+        if (files.length === 0) return;
+
+        const images = files.filter((f) => f.type.startsWith("image/"));
+        const videos = files.filter((f) => f.type.startsWith("video/"));
+
+        // If multiple images, add them all to frame array and switch to frame view
+        if (images.length > 1) {
+            images.forEach((file) => {
+                p5Component.addImageToFrameArray(URL.createObjectURL(file));
+            });
+            drawingConfig.update((state) => ({ ...state, isFrameView: true }));
+            p5Component.resetAnimation();
             return;
         }
 
-        const filePath = "/data/" + option + ".png";
-
-        try {
-            p5Component.setImage(filePath);
-        } catch (error) {
-            console.error("Error setting example image:", error);
-        }
-    }
-
-    function handleVideoUpload(event: Event) {
-        const file = (event.target as HTMLInputElement).files?.[0];
-        if (file) {
+        // Video takes precedence over single image
+        if (videos.length >= 1) {
             const video = document.createElement("video");
-            video.src = URL.createObjectURL(file);
+            video.src = URL.createObjectURL(videos[0]);
             video.autoplay = false;
             video.loop = false;
             p5Component.setVideo(video);
-        }
-    }
-
-    function handleImageUpload(event: Event) {
-        const file = (event.target as HTMLInputElement).files?.[0];
-        if (!file) {
-            console.error("No file selected.");
-            return;
-        }
-
-        if (!file.type.startsWith("image/")) {
-            alert("Invalid file type. Please upload an image file (PNG or JPG).");
-            return;
-        }
-
-        const fileUrl = URL.createObjectURL(file);
-
-        try {
-            p5Component.setImage(fileUrl);
-        } catch (error) {
-            console.error("Error setting uploaded image:", error);
-            alert("Something went wrong while loading the image.");
+        } else if (images.length === 1) {
+            p5Component.setImage(URL.createObjectURL(images[0]));
         }
     }
 
@@ -68,16 +53,24 @@
         p5Component.appendToImageFrameArray();
     }
 
-    function handleClearLastFrameButton() {
-        p5Component.clearLastImageFrame();
-        p5Component.resetAnimation();
-    }
-
     function handleClearAllFramesButton() {
         p5Component.clearImageFrameArray();
         p5Component.resetAnimation();
     }
+
+    function handleDownloadButton() {
+        p5Component.downloadCanvas();
+    }
 </script>
 
-<Navbar onClearLastFrame={handleClearLastFrameButton} onClearAllFrames={handleClearAllFramesButton} onSaveFrame={handleSaveFrameButton} onSelectExample={handleExampleDropDown} onImageUpload={handleImageUpload} onVideoUpload={handleVideoUpload} onResolve={handleResolveButton} onReset={handleResetButton} onPause={handlePauseButton} />
+<Navbar
+    onClearAllFrames={handleClearAllFramesButton}
+    onSaveFrame={handleSaveFrameButton}
+    onSelectExample={handleExampleDropDown}
+    onFilesSelected={handleFilesSelected}
+    onResolve={handleResolveButton}
+    onReset={handleResetButton}
+    onPause={handlePauseButton}
+    onDownload={handleDownloadButton}
+/>
 <P5Wrapper bind:this={p5Component} />

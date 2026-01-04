@@ -3,379 +3,203 @@
     import type p5 from "p5";
     import { onMount } from "svelte";
     import { drawingConfig } from "../stores/drawingConfig";
-    import { setupVideo } from "./features/video";
+    import { createP5Video } from "./features/video";
     import VideoControls from "../components/video/VideoControls.svelte";
 
+    // Utils
+    import { setupKeyboardHandlers } from "./utils/keyboard";
+    import { setupCanvas, resetCanvas, toggleLoop } from "./utils/canvas";
+    import {
+        drawPointillizedImage,
+        drawSpotLightImage,
+        drawImageOutline,
+        drawSingleImage,
+        drawFrameDeleteButtons,
+    } from "./utils/drawing";
+    import { getScaledImgDimensions } from "./utils/scaling";
+    import {
+        appendFrame,
+        clearAllFrames,
+        deleteFrameAtIndex,
+        drawFrameImages,
+        getClickedDeleteButtonIndex,
+    } from "./utils/frames";
+    import {
+        loadAndSetImage,
+        loadAndAddToFrameArray,
+        clearImage,
+        cleanupVideoElement,
+        resetVideoPlayback,
+    } from "./utils/media";
+    // Import type extensions for p5.MediaElement
+    import "./utils/types";
+    import type { PointillizeConfig } from "./utils/types";
+
+    // State
     let containerDiv: HTMLDivElement;
     let width = 800;
     let height = 400;
-    let videoElement: p5.Element | null = null;
+    let videoElement: p5.MediaElement | null = null;
     let p5Instance: p5;
-    let tempControlClearScreen = false; // TODO: temporary way to clear the screen when videoPointillize button is pressed
 
-    $: videoHtmlElement = videoElement ? (videoElement as any).elt : null;
+    $: videoHtmlElement = videoElement ? (videoElement.elt as HTMLVideoElement) : null;
+
+    // Clear screen when entering video pointillize mode
+    $: if ($drawingConfig.isVideoPointillize && p5Instance) {
+        resetCanvas(p5Instance);
+    }
 
     onMount(() => {
-        window.addEventListener("keydown", (e) => {
-            if (e.code === "Space") {
-                e.preventDefault();
-                updateLoop();
-            } else if (e.key.toLowerCase() === "r") {
-                e.preventDefault();
-                resetAnimation();
-            } else if (e.key.toLowerCase() === "i") {
-                e.preventDefault();
-                resolveImage();
-            }
+        const cleanupKeyboard = setupKeyboardHandlers({
+            onToggleLoop: () => toggleLoop(p5Instance),
+            onReset: () => resetCanvas(p5Instance),
+            onResolve: resolveImage,
         });
 
-        const updateDimensions = () => {
+        const handleResize = () => {
             height = window.innerHeight - 64;
             width = containerDiv.clientWidth;
-            if (p5Instance) {
-                p5Instance.resizeCanvas(width, height);
-            }
+            p5Instance?.resizeCanvas(width, height);
         };
 
-        window.addEventListener("resize", updateDimensions);
-        updateDimensions();
-        return () => window.removeEventListener("resize", updateDimensions);
+        window.addEventListener("resize", handleResize);
+        handleResize();
+
+        return () => {
+            cleanupKeyboard();
+            window.removeEventListener("resize", handleResize);
+        };
     });
 
     const sketch: Sketch = (p5: p5) => {
         p5Instance = p5;
 
-        p5.setup = () => {
-            const canvas = p5.createCanvas(width, height);
-            canvas.parent(containerDiv);
-            p5.imageMode(p5.CENTER);
-            p5.rectMode(p5.CENTER);
-            p5.noStroke();
-            p5.background(255);
-        };
+        p5.setup = () => setupCanvas(p5, width, height, containerDiv);
 
-        // p5.draw method
         p5.draw = () => {
-            if ($drawingConfig.isFrameView) drawFrameView();
-            else drawNormalView();
+            const config = {
+                animationSpeed: $drawingConfig.animationSpeed,
+                dotSize: $drawingConfig.dotSize,
+                shape: $drawingConfig.shape,
+                isSelectiveColorEnabled: $drawingConfig.isSelectiveColorEnabled,
+                dominantColors: $drawingConfig.dominantColors,
+                colorTolerance: $drawingConfig.colorTolerance,
+            };
+
+            $drawingConfig.isFrameView ? renderFrameView(config) : renderNormalView(config);
         };
 
-        // Function to draw in normal view
-        const drawNormalView = () => {
-            if (videoElement) {
-                const currentImage = videoElement.get(); // Capture the frame
-                if ($drawingConfig.isVideoPointillize) {
-                    // TODO: This is a temp way to clear the screen when videoPointillize button is pressed
-                    if (!tempControlClearScreen) {
-                        p5.background(255);
-                        tempControlClearScreen = true;
-                    }
-                    drawPointillizedImage(currentImage, 0, 1);
-                    if ($drawingConfig.isRevealImage && p5Instance.mouseIsPressed) drawSpotLightImage(currentImage);
-                } else {
-                    const { scaledWidth, scaledHeight } = getScaledImgDimensions(currentImage);
-                    p5.image(currentImage, p5Instance.width / 2, p5Instance.height / 2, scaledWidth, scaledHeight);
-                    tempControlClearScreen = false;
-                }
-            } else if ($drawingConfig.imageElement) {
-                const currentImage = $drawingConfig.imageElement;
-                drawPointillizedImage(currentImage, 0, 1);
-                if ($drawingConfig.isRevealImage && p5Instance.mouseIsPressed) drawSpotLightImage(currentImage);
-                tempControlClearScreen = false;
-            }
-        };
+        function renderNormalView(config: PointillizeConfig) {
+            const image = videoElement?.get() ?? $drawingConfig.imageElement;
+            if (!image) return;
 
-        const drawSpotLightImage = (img: p5.Image) => {
-            const { scaledWidth, scaledHeight } = getScaledImgDimensions(img);
-            p5Instance.drawingContext.save();
-            p5Instance.drawingContext.beginPath();
-            p5Instance.drawingContext.arc(p5Instance.mouseX, p5Instance.mouseY, $drawingConfig.highlightSize, 0, Math.PI * 2);
-            p5Instance.drawingContext.clip();
-            p5Instance.image(img, p5Instance.width / 2, p5Instance.height / 2, scaledWidth, scaledHeight);
-            p5Instance.drawingContext.restore();
-        };
-
-        // Function to draw in frame view (grid layout)
-        const drawFrameView = () => {
-            if ($drawingConfig.imageFrameArray && $drawingConfig.imageFrameArray.length) {
-                const totalImages = $drawingConfig.imageFrameArray.length;
-                $drawingConfig.imageFrameArray.forEach((img, index) => {
-                    drawPointillizedImage(img, index, totalImages, true); // Use grid layout
-                    drawImageOutlineBlack(img, index, totalImages, true);
-                });
-            }
-        };
-
-        const drawPointillizedImage = (currentImage: p5.Image, index: number, totalImages: number, isFrameView: boolean = false) => {
-            const { scaledWidth, scaledHeight } = getScaledImgDimensions(currentImage, isFrameView, totalImages);
-            const { x, y } = getScaledXAndY(currentImage, index, totalImages);
-
-            for (let i = 0; i < $drawingConfig.animationSpeed; i++) {
-                const pixelXPos = Math.floor(p5Instance.random(currentImage.width));
-                const pixelYPos = Math.floor(p5Instance.random(currentImage.height));
-                const pixelColor = currentImage.get(pixelXPos, pixelYPos);
-                // Map pixel position to screen space
-                const xPos = p5Instance.map(pixelXPos, 0, currentImage.width, x - scaledWidth / 2, x + scaledWidth / 2);
-                const yPos = p5Instance.map(pixelYPos, 0, currentImage.height, y - scaledHeight / 2, y + scaledHeight / 2);
-                const size = $drawingConfig.dotSize;
-                p5Instance.fill(pixelColor);
-                p5Instance.noStroke();
-
-                switch ($drawingConfig.shape) {
-                    case "circle":
-                        p5Instance.circle(xPos, yPos, size);
-                        break;
-                    case "circleOutlined":
-                        p5Instance.stroke(0);
-                        p5Instance.circle(xPos, yPos, size);
-                        break;
-                    case "square":
-                        p5Instance.rect(xPos, yPos, size, size);
-                        break;
-                    case "squareOutlined":
-                        p5Instance.stroke(0);
-                        p5Instance.rect(xPos, yPos, size, size);
-                        break;
-                    case "plus":
-                        const plusThickness = size / 4;
-                        const plusLength = size;
-                        p5Instance.rect(xPos, yPos, plusThickness, plusLength); // vertical line
-                        p5Instance.rect(xPos, yPos, plusLength, plusThickness); // horizontal line
-                        break;
-                    case "slash":
-                        const slashLength = size;
-                        const slashThickness = size / 4;
-                        p5Instance.push();
-                        p5Instance.translate(xPos, yPos);
-                        p5Instance.rotate(-Math.PI / 4); // rotate -45 degrees for slash
-                        p5Instance.rect(0, 0, slashLength, slashThickness);
-                        p5Instance.pop();
-                        break;
-                    default:
-                        p5Instance.circle(xPos, yPos, size);
-                        break;
-                }
-            }
-        };
-    };
-
-    const drawImageOutlineBlack = (currentImage: p5.Image, index: number, totalImages: number, isFrameView: boolean = false) => {
-        const { scaledWidth, scaledHeight } = getScaledImgDimensions(currentImage, isFrameView, totalImages);
-        const { x, y } = getScaledXAndY(currentImage, index, totalImages);
-
-        // Draw a black box around the image
-        p5Instance.noFill(); // No fill, just an outline
-        p5Instance.stroke(0); // Black border
-        p5Instance.strokeWeight(3); // Adjust border thickness
-        p5Instance.rectMode(p5Instance.CORNER);
-        p5Instance.rect(
-            x - scaledWidth / 2, // Left X position
-            y - scaledHeight / 2, // Top Y position
-            scaledWidth, // Width of the rectangle
-            scaledHeight // Height of the rectangle
-        );
-        p5Instance.noStroke();
-        p5Instance.rectMode(p5Instance.CENTER); // reset
-    };
-
-    // Get the scaled dimensions of an image, considering grid layout
-    export function getScaledImgDimensions(img: p5.Image, useGridLayout = false, totalImages = 1) {
-        let scaledWidth, scaledHeight;
-        let imgAspectRatio = img.width / img.height; // Image's aspect ratio
-        let screenAspectRatio = p5Instance.width / p5Instance.height; // Screen's aspect ratio
-
-        if (!useGridLayout || totalImages === 1) {
-            // 🔹 Original single-image scaling
-            if (imgAspectRatio > screenAspectRatio) {
-                scaledWidth = p5Instance.width;
-                scaledHeight = p5Instance.width / imgAspectRatio;
+            if (videoElement && !$drawingConfig.isVideoPointillize) {
+                // Show raw video
+                const canvas = { width: p5Instance.width, height: p5Instance.height };
+                const { scaledWidth, scaledHeight } = getScaledImgDimensions(image, canvas);
+                p5.image(image, p5Instance.width / 2, p5Instance.height / 2, scaledWidth, scaledHeight);
             } else {
-                scaledWidth = p5Instance.height * imgAspectRatio;
-                scaledHeight = p5Instance.height;
+                // Pointillize
+                drawPointillizedImage(p5, image, config, 0, 1);
+                if ($drawingConfig.isRevealImage && p5Instance.mouseIsPressed) {
+                    drawSpotLightImage(p5, image, $drawingConfig.highlightSize);
+                }
             }
-        } else {
-            // 🔹 Grid layout
-            const cols = Math.ceil(Math.sqrt(totalImages));
-            const rows = Math.ceil(totalImages / cols);
-
-            let maxImgWidth = (p5Instance.width - (cols - 1) * 20) / cols; // Spacing
-            let maxImgHeight = (p5Instance.height - (rows - 1) * 20) / rows;
-
-            let scaleFactor = Math.min(maxImgWidth / img.width, maxImgHeight / img.height);
-            scaledWidth = img.width * scaleFactor;
-            scaledHeight = img.height * scaleFactor;
         }
 
-        return { scaledWidth, scaledHeight };
-    }
+        function renderFrameView(config: PointillizeConfig) {
+            const frames = $drawingConfig.imageFrameArray;
+            if (!frames?.length) return;
 
-    // Get the x, y positioning for each image, based on its index and grid layout
-    export function getScaledXAndY(img: p5.Image, index: number, totalImages: number) {
-        // Grid layout calculation (based on total number of images)
-        let cols = Math.ceil(Math.sqrt(totalImages));
-        let rows = Math.ceil(totalImages / cols);
+            frames.forEach((img, i) => {
+                drawPointillizedImage(p5, img, config, i, frames.length, true);
+                drawImageOutline(p5, img, i, frames.length, true);
+            });
 
-        const spacing = 20;
-        let maxImgWidth = (p5Instance.width - (cols - 1) * spacing) / cols; // Adjust width based on spacing
-        let maxImgHeight = (p5Instance.height - (rows - 1) * spacing) / rows; // Adjust height based on spacing
+            drawFrameDeleteButtons(p5, frames);
+        }
 
-        // Calculate the column and row index for the current image
-        let colIndex = index % cols;
-        let rowIndex = Math.floor(index / cols);
+        p5.mouseClicked = () => {
+            if (!$drawingConfig.isFrameView) return;
 
-        // Calculate x, y for positioning in grid (taking spacing into account)
-        let x = colIndex * (maxImgWidth + spacing) + maxImgWidth / 2;
-        let y = rowIndex * (maxImgHeight + spacing) + maxImgHeight / 2;
+            const frames = $drawingConfig.imageFrameArray;
+            if (!frames?.length) return;
 
-        return { x, y };
-    }
+            const canvas = { width: p5.width, height: p5.height };
+            const clickedIndex = getClickedDeleteButtonIndex(p5.mouseX, p5.mouseY, frames, canvas);
+            if (clickedIndex >= 0) {
+                deleteFrameAtIndex(clickedIndex);
+                resetCanvas(p5);
+            }
+        };
+    };
 
+    // Public API
     export function appendToImageFrameArray() {
-        const currentImage = videoElement?.get() || $drawingConfig.imageElement;
-        if (!currentImage) return;
-        drawingConfig.update((state) => ({
-            ...state,
-            imageFrameArray: [...(state.imageFrameArray || []), currentImage],
-        }));
-        if ($drawingConfig.isFrameView) resetAnimation();
+        const image = videoElement?.get() ?? $drawingConfig.imageElement;
+        appendFrame(image, () => resetCanvas(p5Instance));
     }
 
-    export function clearLastImageFrame() {
-        drawingConfig.update((state) => {
-            const updatedArray = state.imageFrameArray && state.imageFrameArray.length > 0 ? state.imageFrameArray.slice(0, -1) : []; // Ensure it's always an array
-            return {
-                ...state,
-                imageFrameArray: updatedArray,
-            };
-        });
-    }
-
-    export function clearImageFrameArray() {
-        drawingConfig.update((state) => ({
-            ...state,
-            imageFrameArray: [],
-        }));
-    }
+    export const clearImageFrameArray = clearAllFrames;
 
     export function resolveImage() {
         if ($drawingConfig.isFrameView) {
-            drawFrameImages();
+            drawFrameImages(p5Instance);
         } else {
-            drawSingleImage();
-        }
-    }
-
-    export function drawFrameImages() {
-        const images = $drawingConfig.imageFrameArray;
-        if (images && images.length > 0) {
-            const totalImages = images.length;
-            images.forEach((img, index) => {
-                const { scaledWidth, scaledHeight } = getScaledImgDimensions(img, true, totalImages);
-                const { x, y } = getScaledXAndY(img, index, totalImages);
-                p5Instance.image(img, x, y, scaledWidth, scaledHeight);
-            });
-        }
-    }
-
-    export function drawSingleImage() {
-        const currentImage = videoElement?.get() || $drawingConfig.imageElement;
-        if (currentImage) {
-            const { scaledWidth, scaledHeight } = getScaledImgDimensions(currentImage);
-            p5Instance.image(currentImage, p5Instance.width / 2, p5Instance.height / 2, scaledWidth, scaledHeight);
+            const image = videoElement?.get() ?? $drawingConfig.imageElement;
+            drawSingleImage(p5Instance, image);
         }
     }
 
     export function resetAnimation() {
-        p5Instance.background(255);
+        resetCanvas(p5Instance);
     }
 
     export function updateLoop() {
-        if (p5Instance.isLooping()) {
-            p5Instance.noLoop();
-        } else {
-            p5Instance.loop();
-        }
+        toggleLoop(p5Instance);
+    }
+
+    export function downloadCanvas() {
+        p5Instance?.saveCanvas("pointillizer", "png");
     }
 
     export function setVideo(video: HTMLVideoElement) {
-        drawingConfig.update((state) => ({
-            ...state,
-            videoTime: 0,
-        }));
-
         removeCurImage();
         removeCurVideo();
-        video.loop = false;
-
-        const { setVideo: setupP5Video } = setupVideo(p5Instance);
-        videoElement = setupP5Video(video);
-
-        if (videoElement) {
-            (videoElement as any).elt.loop = false;
-
-            if (p5Instance) {
-                p5Instance.redraw();
-                resetVideo();
-            }
-        }
+        videoElement = createP5Video(p5Instance, video.src);
+        p5Instance?.redraw();
+        resetVideo();
     }
 
-    export function setImage(imagePath: string) {
+    export function setImage(path: string) {
         removeCurVideo();
-        console.log("Loading image from path:", imagePath);
-        p5Instance.loadImage(
-            imagePath,
-            (p5Img: p5.Image) => {
-                drawingConfig.update((state) => ({
-                    ...state,
-                    imageElement: p5Img,
-                }));
-                resetAnimation();
-            },
-            (e) => {
-                alert("Error loading image file. Please make sure it is correctly formatted as a PNG or JPG image file.");
-                console.log(e);
-            }
-        );
+        loadAndSetImage(p5Instance, path, () => resetCanvas(p5Instance));
+    }
+
+    export function addImageToFrameArray(path: string) {
+        loadAndAddToFrameArray(p5Instance, path);
     }
 
     export function resetVideo() {
-        if (videoHtmlElement) {
-            videoHtmlElement.currentTime = 0;
-            videoHtmlElement.pause();
-        }
+        resetVideoPlayback(videoHtmlElement);
     }
 
     export function removeCurVideo() {
-        if (videoElement) {
-            console.log("Cleaning up previous video element");
-            try {
-                const videoElt = (videoElement as any).elt;
-                if (videoElt) {
-                    videoElt.pause();
-                    videoElt.currentTime = 0;
-                }
-                (videoElement as any).remove();
-                videoElement = null; // Nullify after removal
-            } catch (e) {
-                console.warn("Error cleaning up previous video:", e);
-            }
-        }
+        videoElement = cleanupVideoElement(videoElement);
     }
 
     export function removeCurImage() {
-        if ($drawingConfig.imageElement) {
-            drawingConfig.update((state) => ({
-                ...state,
-                imageElement: null,
-            }));
-        }
+        if ($drawingConfig.imageElement) clearImage();
     }
 </script>
 
-<div bind:this={containerDiv} class="relative w-full h-[calc(100vh-64px)]" role="application" aria-label="Drawing Canvas">
+<div
+    bind:this={containerDiv}
+    class="relative w-full h-[calc(100vh-64px)]"
+    role="application"
+    aria-label="Drawing Canvas"
+>
     <P5 {sketch} />
-
     {#if videoHtmlElement}
         <VideoControls videoElement={videoHtmlElement} />
     {/if}
