@@ -62,6 +62,8 @@
 
     let pauseIcon = true;
     let uploadModal: UploadModal;
+    let currentExampleId: string | null = null;
+    $: currentExampleName = EXAMPLES.find((e) => e.id === currentExampleId)?.name ?? null;
     $: imageFrameCount = $drawingConfig.imageFrameArray?.length || 0;
     $: isRevealing = $drawingConfig.isRevealImage || false;
     $: frameViewIcon = $drawingConfig.isFrameView || false;
@@ -85,6 +87,7 @@
     }
 
     function selectExample(id: string) {
+        currentExampleId = id;
         closeHelpModal();
         onSelectExample(id);
     }
@@ -124,10 +127,17 @@
             <li><button on:click={() => uploadModal.open()}><IconUpload class="w-5 h-5" /> Load Files</button></li>
             <li>
                 <details>
-                    <summary><IconDatabase class="w-5 h-5" /> Examples</summary>
+                    <summary><IconDatabase class="w-5 h-5" /> {currentExampleName || "Examples"}</summary>
                     <ul>
                         {#each EXAMPLES as example}
-                            <li><button on:click={() => onSelectExample(example.id)}>{example.name}</button></li>
+                            <li>
+                                <button
+                                    class={currentExampleId === example.id ? "active" : ""}
+                                    on:click={() => selectExample(example.id)}
+                                >
+                                    {example.name}
+                                </button>
+                            </li>
                         {/each}
                     </ul>
                 </details>
@@ -220,7 +230,7 @@
         <div class="dropdown dropdown-end">
             <div tabindex="0" role="button" class="btn btn-ghost flex gap-2">
                 <IconDatabase class="w-5 h-5" />
-                Examples
+                {currentExampleName || "Examples"}
             </div>
             <ul
                 tabindex="0"
@@ -228,7 +238,14 @@
                 class="dropdown-content menu bg-base-100 rounded-box z-[1] w-56 p-2 shadow mt-4"
             >
                 {#each EXAMPLES as example}
-                    <li><button on:click={() => onSelectExample(example.id)}>{example.name}</button></li>
+                    <li>
+                        <button
+                            class={currentExampleId === example.id ? "active" : ""}
+                            on:click={() => selectExample(example.id)}
+                        >
+                            {example.name}
+                        </button>
+                    </li>
                 {/each}
             </ul>
         </div>
