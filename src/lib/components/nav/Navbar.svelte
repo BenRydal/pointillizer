@@ -449,7 +449,7 @@
                         An open-source tool to create playful animations that visualize images and video in new ways.
                     </p>
 
-                    <ul class="mt-4 space-y-2 text-sm text-base-content/70">
+                    <ul class="mt-4 space-y-2 text-base text-base-content/70">
                         <li class="flex items-start gap-2">
                             <IconUpload class="w-4 h-4 mt-0.5 flex-shrink-0" />
                             <span><strong>Load</strong> an image, video, or example</span>
