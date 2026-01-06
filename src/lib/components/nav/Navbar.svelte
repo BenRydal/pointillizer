@@ -16,8 +16,9 @@
     import IconDeleteForeverOutline from "~icons/material-symbols/delete-forever-outline";
     import IconImageSearch from "~icons/material-symbols/image-search-outline";
 
-    import { onMount } from "svelte";
-    import { drawingConfig } from "$lib/stores/drawingConfig";
+    import { onMount, onDestroy } from "svelte";
+    import { drawingConfig, isPaused, isAnimating, togglePause } from "$lib/stores/drawingConfig";
+    import { timerState, formatTime } from "$lib/stores/timerStore";
     import UploadModal from "$lib/components/upload/UploadModal.svelte";
     import HelpModal from "$lib/components/nav/HelpModal.svelte";
     import SettingsPanel from "$lib/components/nav/SettingsPanel.svelte";
@@ -39,23 +40,52 @@
     export let onSelectExample: (option: string) => void;
     export let onResolve: () => void;
     export let onReset: () => void;
-    export let onPause: () => void;
     export let onSaveFrame: () => void;
     export let onClearAllFrames: () => void;
     export let onDownload: () => void;
 
-    let pauseIcon = true;
     let uploadModal: UploadModal;
     let helpModal: HelpModal;
     let currentExampleId: string | null = null;
+    let displayTime = "00:00";
+    let timerInterval: ReturnType<typeof setInterval> | null = null;
 
     $: currentExampleName = EXAMPLES.find((e) => e.id === currentExampleId)?.name ?? null;
-    $: imageFrameCount = $drawingConfig.imageFrameArray?.length || 0;
-    $: isRevealing = $drawingConfig.isRevealImage || false;
-    $: frameViewIcon = $drawingConfig.isFrameView || false;
+
+    // Update display time based on timer state
+    function updateDisplayTime() {
+        const state = $timerState;
+        if (!state.isRunning || !state.startTime) {
+            displayTime = formatTime(state.pausedElapsed);
+        } else {
+            displayTime = formatTime(state.pausedElapsed + (Date.now() - state.startTime));
+        }
+    }
+
+    // Start/stop interval based on timer running state
+    $: if ($timerState.isRunning) {
+        if (!timerInterval) {
+            timerInterval = setInterval(updateDisplayTime, 100);
+        }
+    } else {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+        updateDisplayTime();
+    }
+    $: imageFrameCount = $drawingConfig.imageFrameArray.length;
+    $: isRevealing = $drawingConfig.isRevealImage;
+    $: frameViewIcon = $drawingConfig.isFrameView;
 
     onMount(() => {
         helpModal.open();
+    });
+
+    onDestroy(() => {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+        }
     });
 
     function selectExample(id: string) {
@@ -76,11 +106,6 @@
             ...state,
             isRevealImage: !state.isRevealImage,
         }));
-    }
-
-    function togglePause() {
-        pauseIcon = !pauseIcon;
-        onPause();
     }
 </script>
 
@@ -114,9 +139,10 @@
                 </details>
             </li>
             <div class="divider my-1"></div>
+            <li class="menu-title text-xs font-mono text-base-content/70 px-4 py-1">{displayTime}</li>
             <li>
-                <button on:click={togglePause}>
-                    {#if pauseIcon}<IconPause class="w-5 h-5" /> Pause{:else}<IconPlayArrow class="w-5 h-5" /> Play{/if}
+                <button on:click={togglePause} disabled={!$isAnimating} class:opacity-50={!$isAnimating}>
+                    {#if !$isPaused}<IconPause class="w-5 h-5" /> Pause{:else}<IconPlayArrow class="w-5 h-5" /> Play{/if}
                 </button>
             </li>
             <li><button on:click={onReset}><IconRefresh class="w-5 h-5" /> Reset</button></li>
@@ -184,12 +210,15 @@
         <div class="w-px h-6 bg-base-300"></div>
 
         <!-- PLAYBACK GROUP -->
+        <span class="font-mono text-sm text-base-content/70 min-w-[3.5rem] text-center">{displayTime}</span>
+
         <button
-            class={`btn btn-ghost transition-colors duration-200 ${!pauseIcon ? ACTIVE_HIGHLIGHT : ""}`}
+            class={`btn btn-ghost transition-colors duration-200 ${$isPaused ? ACTIVE_HIGHLIGHT : ""}`}
             on:click={togglePause}
-            title={pauseIcon ? "Pause animation" : "Resume animation"}
+            disabled={!$isAnimating}
+            title={!$isAnimating ? "Load an image or video first" : !$isPaused ? "Pause animation" : "Resume animation"}
         >
-            {#if pauseIcon}
+            {#if !$isPaused}
                 <IconPause class="w-5 h-5" />
             {:else}
                 <IconPlayArrow class="w-5 h-5" />
@@ -218,11 +247,7 @@
                 <IconSettings class="w-5 h-5" />
                 <span class="font-normal">{$drawingConfig.animationSpeed}x · {$drawingConfig.dotSize}px</span>
             </div>
-            <div
-                tabindex="0"
-                role="menu"
-                class="dropdown-content bg-base-100 rounded-box z-[1] w-80 p-4 shadow mt-4"
-            >
+            <div tabindex="0" role="menu" class="dropdown-content bg-base-100 rounded-box z-[1] w-80 p-4 shadow mt-4">
                 <SettingsPanel />
             </div>
         </div>

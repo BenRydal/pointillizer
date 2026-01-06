@@ -2,13 +2,15 @@
     import P5, { type Sketch } from "p5-svelte";
     import type p5 from "p5";
     import { onMount } from "svelte";
-    import { drawingConfig } from "../stores/drawingConfig";
+    import { drawingConfig, isVideoPointillizing, togglePause, type AppMode } from "../stores/drawingConfig";
+    import { syncTimerWithMode, resetTimer, resetTimerToZero } from "../stores/timerStore";
+    import { get } from "svelte/store";
     import { createP5Video } from "./features/video";
     import VideoControls from "../components/video/VideoControls.svelte";
 
     // Utils
     import { setupKeyboardHandlers } from "./utils/keyboard";
-    import { setupCanvas, resetCanvas, toggleLoop } from "./utils/canvas";
+    import { setupCanvas, resetCanvas } from "./utils/canvas";
     import {
         drawPointillizedImage,
         drawSpotLightImage,
@@ -44,15 +46,48 @@
 
     $: videoHtmlElement = videoElement ? (videoElement.elt as HTMLVideoElement) : null;
 
+    // Track mode changes and sync timer
+    let prevMode: AppMode = "empty";
+    $: {
+        const currentMode = $drawingConfig.mode;
+        if (currentMode !== prevMode) {
+            syncTimerWithMode(currentMode, prevMode);
+            prevMode = currentMode;
+        }
+    }
+
+    // Sync p5 loop with mode - running modes and video-preview should loop
+    $: if (p5Instance) {
+        const mode = $drawingConfig.mode;
+        if (mode.endsWith("-running") || mode === "video-preview") {
+            p5Instance.loop();
+        } else {
+            p5Instance.noLoop();
+        }
+    }
+
     // Clear screen when entering video pointillize mode
-    $: if ($drawingConfig.isVideoPointillize && p5Instance) {
+    $: if ($isVideoPointillizing && p5Instance) {
         resetCanvas(p5Instance);
+    }
+
+    // Restore video mode when exiting frame view if needed
+    let wasInFrameView = false;
+    $: {
+        const inFrameView = $drawingConfig.isFrameView;
+        if (wasInFrameView && !inFrameView) {
+            // Only restore if video exists but mode was changed to image-* (e.g., by multi-image upload)
+            if (videoElement && !$drawingConfig.mode.startsWith("video")) {
+                drawingConfig.update((s) => ({ ...s, mode: "video-preview" }));
+            }
+        }
+        wasInFrameView = inFrameView;
     }
 
     onMount(() => {
         const cleanupKeyboard = setupKeyboardHandlers({
-            onToggleLoop: () => toggleLoop(p5Instance),
-            onReset: () => resetCanvas(p5Instance),
+            onToggleLoop: togglePause,
+            onReset: resetAnimation,
             onResolve: resolveImage,
         });
 
@@ -93,7 +128,7 @@
             const image = videoElement?.get() ?? $drawingConfig.imageElement;
             if (!image) return;
 
-            if (videoElement && !$drawingConfig.isVideoPointillize) {
+            if (videoElement && !$isVideoPointillizing) {
                 // Show raw video
                 const canvas = { width: p5Instance.width, height: p5Instance.height };
                 const { scaledWidth, scaledHeight } = getScaledImgDimensions(image, canvas);
@@ -109,7 +144,7 @@
 
         function renderFrameView(config: PointillizeConfig) {
             const frames = $drawingConfig.imageFrameArray;
-            if (!frames?.length) return;
+            if (!frames.length) return;
 
             frames.forEach((img, i) => {
                 drawPointillizedImage(p5, img, config, i, frames.length, true);
@@ -123,7 +158,7 @@
             if (!$drawingConfig.isFrameView) return;
 
             const frames = $drawingConfig.imageFrameArray;
-            if (!frames?.length) return;
+            if (!frames.length) return;
 
             const canvas = { width: p5.width, height: p5.height };
             const clickedIndex = getClickedDeleteButtonIndex(p5.mouseX, p5.mouseY, frames, canvas);
@@ -152,11 +187,17 @@
     }
 
     export function resetAnimation() {
+        const mode = get(drawingConfig).mode;
+        if (mode.endsWith("-paused")) {
+            resetTimerToZero();
+        } else {
+            resetTimer();
+        }
         resetCanvas(p5Instance);
     }
 
-    export function updateLoop() {
-        toggleLoop(p5Instance);
+    export function clearCanvas() {
+        resetCanvas(p5Instance);
     }
 
     export function downloadCanvas() {
@@ -166,22 +207,26 @@
     export function setVideo(video: HTMLVideoElement) {
         removeCurImage();
         removeCurVideo();
+        // Update state in single call - timer sync handled by reactive statement
+        drawingConfig.update((s) => ({ ...s, isVideoPlaying: false, isFrameView: false, mode: "video-preview" }));
+        // Set up video and clear canvas
         videoElement = createP5Video(p5Instance, video.src);
-        p5Instance?.redraw();
-        resetVideo();
+        resetVideoPlayback(videoElement?.elt as HTMLVideoElement);
+        resetCanvas(p5Instance);
     }
 
     export function setImage(path: string) {
         removeCurVideo();
-        loadAndSetImage(p5Instance, path, () => resetCanvas(p5Instance));
+        loadAndSetImage(p5Instance, path, () => {
+            resetCanvas(p5Instance);
+            // Update state in single call - timer sync handled by reactive statement
+            drawingConfig.update((s) => ({ ...s, isFrameView: false, mode: "image-running" }));
+            resetTimer(); // Always reset - syncTimerWithMode won't fire if already in image-running
+        });
     }
 
     export function addImageToFrameArray(path: string) {
         loadAndAddToFrameArray(p5Instance, path);
-    }
-
-    export function resetVideo() {
-        resetVideoPlayback(videoHtmlElement);
     }
 
     export function removeCurVideo() {
@@ -200,7 +245,7 @@
     aria-label="Drawing Canvas"
 >
     <P5 {sketch} />
-    {#if videoHtmlElement}
+    {#if videoHtmlElement && !$drawingConfig.isFrameView}
         <VideoControls videoElement={videoHtmlElement} />
     {/if}
 </div>
