@@ -20,8 +20,8 @@
             images.forEach((file) => {
                 p5Component.addImageToFrameArray(URL.createObjectURL(file));
             });
-            drawingConfig.update((state) => ({ ...state, isFrameView: true }));
-            p5Component.resetAnimation();
+            drawingConfig.update((state) => ({ ...state, isFrameView: true, mode: "image-running" }));
+            p5Component.clearCanvas();
             return;
         }
 
@@ -45,17 +45,13 @@
         p5Component.resetAnimation();
     }
 
-    function handlePauseButton() {
-        p5Component.updateLoop();
-    }
-
     function handleSaveFrameButton() {
         p5Component.appendToImageFrameArray();
     }
 
     function handleClearAllFramesButton() {
         p5Component.clearImageFrameArray();
-        p5Component.resetAnimation();
+        p5Component.clearCanvas(); // Don't use resetAnimation() - it would restart the timer
     }
 
     function handleDownloadButton() {
@@ -70,7 +66,6 @@
     onFilesSelected={handleFilesSelected}
     onResolve={handleResolveButton}
     onReset={handleResetButton}
-    onPause={handlePauseButton}
     onDownload={handleDownloadButton}
 />
 <P5Wrapper bind:this={p5Component} />

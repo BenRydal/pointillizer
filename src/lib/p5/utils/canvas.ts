@@ -18,14 +18,3 @@ export function setupCanvas(p: p5, width: number, height: number, container: HTM
 export function resetCanvas(p: p5): void {
     p.background(255);
 }
-
-/**
- * Toggle animation loop on/off
- */
-export function toggleLoop(p: p5): void {
-    if (p.isLooping()) {
-        p.noLoop();
-    } else {
-        p.loop();
-    }
-}

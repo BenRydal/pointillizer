@@ -4,7 +4,7 @@
     import IconPause from "~icons/material-symbols/pause";
     import IconVolumeOff from "~icons/material-symbols/volume-off";
     import IconVolumeUp from "~icons/material-symbols/volume-up";
-    import { drawingConfig } from "$lib/stores/drawingConfig";
+    import { drawingConfig, isVideoPointillizing, setMode } from "$lib/stores/drawingConfig";
 
     export let videoElement: HTMLVideoElement;
 
@@ -78,16 +78,11 @@
     }
 
     function toggleVideoPlay() {
-        // Toggle the video playing state
-        drawingConfig.update((config) => ({
-            ...config,
-            isVideoPlaying: !config.isVideoPlaying,
-        }));
-
+        // Just toggle the video - event handlers in video.ts update the store
         if ($drawingConfig.isVideoPlaying) {
-            videoElement.play();
-        } else {
             videoElement.pause();
+        } else {
+            videoElement.play();
         }
     }
 
@@ -126,11 +121,10 @@
 
             <!-- Pointillize Button -->
             <button
-                on:click={() =>
-                    drawingConfig.update((config) => ({ ...config, isVideoPointillize: !config.isVideoPointillize }))}
+                on:click={() => setMode($isVideoPointillizing ? "video-preview" : "video-running")}
                 class="btn btn-neutral btn-sm"
             >
-                {#if $drawingConfig.isVideoPointillize}
+                {#if $isVideoPointillizing}
                     Resolve
                 {:else}
                     Pointillize

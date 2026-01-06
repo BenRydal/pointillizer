@@ -17,8 +17,8 @@
     import IconImageSearch from "~icons/material-symbols/image-search-outline";
 
     import { onMount, onDestroy } from "svelte";
-    import { drawingConfig } from "$lib/stores/drawingConfig";
-    import { timerState, formatTime, pauseTimer, resumeTimer, resetTimer } from "$lib/stores/timerStore";
+    import { drawingConfig, isPaused, isAnimating, togglePause } from "$lib/stores/drawingConfig";
+    import { timerState, formatTime } from "$lib/stores/timerStore";
     import UploadModal from "$lib/components/upload/UploadModal.svelte";
     import HelpModal from "$lib/components/nav/HelpModal.svelte";
     import SettingsPanel from "$lib/components/nav/SettingsPanel.svelte";
@@ -40,12 +40,10 @@
     export let onSelectExample: (option: string) => void;
     export let onResolve: () => void;
     export let onReset: () => void;
-    export let onPause: () => void;
     export let onSaveFrame: () => void;
     export let onClearAllFrames: () => void;
     export let onDownload: () => void;
 
-    let pauseIcon = true;
     let uploadModal: UploadModal;
     let helpModal: HelpModal;
     let currentExampleId: string | null = null;
@@ -76,9 +74,9 @@
         }
         updateDisplayTime();
     }
-    $: imageFrameCount = $drawingConfig.imageFrameArray?.length || 0;
-    $: isRevealing = $drawingConfig.isRevealImage || false;
-    $: frameViewIcon = $drawingConfig.isFrameView || false;
+    $: imageFrameCount = $drawingConfig.imageFrameArray.length;
+    $: isRevealing = $drawingConfig.isRevealImage;
+    $: frameViewIcon = $drawingConfig.isFrameView;
 
     onMount(() => {
         helpModal.open();
@@ -100,7 +98,7 @@
             ...state,
             isFrameView: !state.isFrameView,
         }));
-        handleReset();
+        onReset();
     }
 
     function toggleReveal() {
@@ -108,26 +106,6 @@
             ...state,
             isRevealImage: !state.isRevealImage,
         }));
-    }
-
-    function togglePause() {
-        pauseIcon = !pauseIcon;
-        if (pauseIcon) {
-            resumeTimer();
-        } else {
-            pauseTimer();
-        }
-        onPause();
-    }
-
-    function handleReset() {
-        resetTimer();
-        onReset();
-        // If paused, resume the animation so it matches the timer state
-        if (!pauseIcon) {
-            pauseIcon = true;
-            onPause(); // Toggle loop back to running
-        }
     }
 </script>
 
@@ -163,11 +141,11 @@
             <div class="divider my-1"></div>
             <li class="menu-title text-xs font-mono text-base-content/70 px-4 py-1">{displayTime}</li>
             <li>
-                <button on:click={togglePause}>
-                    {#if pauseIcon}<IconPause class="w-5 h-5" /> Pause{:else}<IconPlayArrow class="w-5 h-5" /> Play{/if}
+                <button on:click={togglePause} disabled={!$isAnimating} class:opacity-50={!$isAnimating}>
+                    {#if !$isPaused}<IconPause class="w-5 h-5" /> Pause{:else}<IconPlayArrow class="w-5 h-5" /> Play{/if}
                 </button>
             </li>
-            <li><button on:click={handleReset}><IconRefresh class="w-5 h-5" /> Reset</button></li>
+            <li><button on:click={onReset}><IconRefresh class="w-5 h-5" /> Reset</button></li>
             <li><button on:click={onResolve}><IconImage class="w-5 h-5" /> Reveal</button></li>
             <li><button on:click={toggleReveal}><IconImageSearch class="w-5 h-5" /> Highlight</button></li>
             <li>
@@ -235,18 +213,19 @@
         <span class="font-mono text-sm text-base-content/70 min-w-[3.5rem] text-center">{displayTime}</span>
 
         <button
-            class={`btn btn-ghost transition-colors duration-200 ${!pauseIcon ? ACTIVE_HIGHLIGHT : ""}`}
+            class={`btn btn-ghost transition-colors duration-200 ${$isPaused ? ACTIVE_HIGHLIGHT : ""}`}
             on:click={togglePause}
-            title={pauseIcon ? "Pause animation" : "Resume animation"}
+            disabled={!$isAnimating}
+            title={!$isAnimating ? "Load an image or video first" : !$isPaused ? "Pause animation" : "Resume animation"}
         >
-            {#if pauseIcon}
+            {#if !$isPaused}
                 <IconPause class="w-5 h-5" />
             {:else}
                 <IconPlayArrow class="w-5 h-5" />
             {/if}
         </button>
 
-        <button class="btn btn-ghost" on:click={handleReset} title="Reset the canvas">
+        <button class="btn btn-ghost" on:click={onReset} title="Reset the canvas">
             <IconRefresh class="w-5 h-5" />
         </button>
 
@@ -268,11 +247,7 @@
                 <IconSettings class="w-5 h-5" />
                 <span class="font-normal">{$drawingConfig.animationSpeed}x · {$drawingConfig.dotSize}px</span>
             </div>
-            <div
-                tabindex="0"
-                role="menu"
-                class="dropdown-content bg-base-100 rounded-box z-[1] w-80 p-4 shadow mt-4"
-            >
+            <div tabindex="0" role="menu" class="dropdown-content bg-base-100 rounded-box z-[1] w-80 p-4 shadow mt-4">
                 <SettingsPanel />
             </div>
         </div>

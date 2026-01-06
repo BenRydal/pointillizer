@@ -24,23 +24,41 @@ export function appendFrame(image: p5.Image | null, onComplete?: () => void): vo
 }
 
 /**
- * Delete a frame at a specific index
+ * Delete a frame at a specific index. Exits frame view and resets mode if last frame deleted.
  */
 export function deleteFrameAtIndex(index: number): void {
-    drawingConfig.update((state) => ({
-        ...state,
-        imageFrameArray: state.imageFrameArray.filter((_, i) => i !== index),
-    }));
+    drawingConfig.update((state) => {
+        const newFrameArray = state.imageFrameArray.filter((_, i) => i !== index);
+        const deletedLastFrame = newFrameArray.length === 0;
+        const hasVideo = state.mode.startsWith("video");
+        const hasImage = state.imageElement !== null;
+        const shouldResetMode = deletedLastFrame && !hasImage && !hasVideo;
+
+        return {
+            ...state,
+            imageFrameArray: newFrameArray,
+            isFrameView: deletedLastFrame ? false : state.isFrameView,
+            mode: shouldResetMode ? "empty" : state.mode,
+        };
+    });
 }
 
 /**
- * Clear all frames
+ * Clear all frames. Exits frame view and resets mode if no other media is loaded.
  */
 export function clearAllFrames(): void {
-    drawingConfig.update((state) => ({
-        ...state,
-        imageFrameArray: [],
-    }));
+    drawingConfig.update((state) => {
+        const hasImage = state.imageElement !== null;
+        const hasVideo = state.mode.startsWith("video");
+        const shouldResetMode = !hasImage && !hasVideo;
+
+        return {
+            ...state,
+            imageFrameArray: [],
+            isFrameView: false,
+            mode: shouldResetMode ? "empty" : state.mode,
+        };
+    });
 }
 
 /**
