@@ -1,9 +1,18 @@
 import type p5 from "p5";
 import { drawingConfig, setLoading } from "../../stores/drawingConfig";
+import { toastStore } from "../../stores/toastStore";
 import { extractDominantColors } from "../utils/colorExtraction";
+
+const LOAD_TIMEOUT_MS = 15000;
 
 export function createP5Video(p5: p5, videoSrc: string): p5.MediaElement {
     setLoading(true);
+
+    const timeout = setTimeout(() => {
+        setLoading(false);
+        toastStore.error("Video loading timed out. Please try again.");
+    }, LOAD_TIMEOUT_MS);
+
     const p5Vid = p5.createVideo([videoSrc]);
     const videoElt = p5Vid.elt as HTMLVideoElement;
 
@@ -15,6 +24,7 @@ export function createP5Video(p5: p5, videoSrc: string): p5.MediaElement {
     videoElt.addEventListener(
         "canplay",
         () => {
+            clearTimeout(timeout);
             setLoading(false);
             videoElt.currentTime = 0.1;
         },
@@ -22,7 +32,15 @@ export function createP5Video(p5: p5, videoSrc: string): p5.MediaElement {
     );
 
     // Handle video load errors
-    videoElt.addEventListener("error", () => setLoading(false), { once: true });
+    videoElt.addEventListener(
+        "error",
+        () => {
+            clearTimeout(timeout);
+            setLoading(false);
+            toastStore.error("Error loading video. Please use a valid video file.");
+        },
+        { once: true }
+    );
 
     // After seek completes, redraw and extract colors
     videoElt.addEventListener(

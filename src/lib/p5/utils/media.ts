@@ -6,6 +6,7 @@ import { extractDominantColors } from "./colorExtraction";
 import "./types";
 
 const MAX_IMAGE_DIMENSION = 2048;
+const LOAD_TIMEOUT_MS = 15000;
 
 /**
  * Downsample an image if it exceeds max dimension
@@ -22,9 +23,16 @@ function downsampleImage(img: p5.Image): void {
  */
 export function loadAndSetImage(p: p5, path: string, onSuccess: () => void): void {
     setLoading(true);
+
+    const timeout = setTimeout(() => {
+        setLoading(false);
+        toastStore.error("Image loading timed out. Please try again.");
+    }, LOAD_TIMEOUT_MS);
+
     p.loadImage(
         path,
         (img: p5.Image) => {
+            clearTimeout(timeout);
             downsampleImage(img);
             const dominantColors = extractDominantColors(img);
             drawingConfig.update((state) => ({
@@ -37,6 +45,7 @@ export function loadAndSetImage(p: p5, path: string, onSuccess: () => void): voi
             onSuccess();
         },
         () => {
+            clearTimeout(timeout);
             setLoading(false);
             toastStore.error("Error loading image. Please use a valid PNG or JPG file.");
         }
