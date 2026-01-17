@@ -1,15 +1,15 @@
 import type p5 from "p5";
-import { drawingConfig, setLoading } from "../../stores/drawingConfig";
+import { drawingConfig, startLoading, stopLoading } from "../../stores/drawingConfig";
 import { toastStore } from "../../stores/toastStore";
 import { extractDominantColors } from "../utils/colorExtraction";
 
 const LOAD_TIMEOUT_MS = 15000;
 
 export function createP5Video(p5: p5, videoSrc: string): p5.MediaElement {
-    setLoading(true);
+    const loadId = startLoading();
 
     const timeout = setTimeout(() => {
-        setLoading(false);
+        stopLoading(loadId);
         toastStore.error("Video loading timed out. Please try again.");
     }, LOAD_TIMEOUT_MS);
 
@@ -25,7 +25,7 @@ export function createP5Video(p5: p5, videoSrc: string): p5.MediaElement {
         "canplay",
         () => {
             clearTimeout(timeout);
-            setLoading(false);
+            stopLoading(loadId);
             videoElt.currentTime = 0.1;
         },
         { once: true }
@@ -36,7 +36,7 @@ export function createP5Video(p5: p5, videoSrc: string): p5.MediaElement {
         "error",
         () => {
             clearTimeout(timeout);
-            setLoading(false);
+            stopLoading(loadId);
             toastStore.error("Error loading video. Please use a valid video file.");
         },
         { once: true }

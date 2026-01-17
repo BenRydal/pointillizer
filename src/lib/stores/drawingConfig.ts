@@ -73,6 +73,17 @@ export function togglePause() {
     });
 }
 
-export function setLoading(isLoading: boolean) {
-    drawingConfig.update((s) => ({ ...s, isLoading }));
+// Loading state - loadId prevents stale loads from clearing the spinner
+let currentLoadId = 0;
+
+export function startLoading(): number {
+    currentLoadId++;
+    drawingConfig.update((s) => ({ ...s, isLoading: true }));
+    return currentLoadId;
+}
+
+export function stopLoading(loadId: number) {
+    if (loadId === currentLoadId) {
+        drawingConfig.update((s) => ({ ...s, isLoading: false }));
+    }
 }
