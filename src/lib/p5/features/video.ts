@@ -1,8 +1,9 @@
 import type p5 from "p5";
-import { drawingConfig } from "../../stores/drawingConfig";
+import { drawingConfig, setLoading } from "../../stores/drawingConfig";
 import { extractDominantColors } from "../utils/colorExtraction";
 
 export function createP5Video(p5: p5, videoSrc: string): p5.MediaElement {
+    setLoading(true);
     const p5Vid = p5.createVideo([videoSrc]);
     const videoElt = p5Vid.elt as HTMLVideoElement;
 
@@ -10,8 +11,18 @@ export function createP5Video(p5: p5, videoSrc: string): p5.MediaElement {
     p5Vid.hide();
     p5Vid.volume(0);
 
-    // When video is ready, seek to show first frame
-    videoElt.addEventListener("canplay", () => (videoElt.currentTime = 0.1), { once: true });
+    // When video is ready, seek to show first frame and clear loading state
+    videoElt.addEventListener(
+        "canplay",
+        () => {
+            setLoading(false);
+            videoElt.currentTime = 0.1;
+        },
+        { once: true }
+    );
+
+    // Handle video load errors
+    videoElt.addEventListener("error", () => setLoading(false), { once: true });
 
     // After seek completes, redraw and extract colors
     videoElt.addEventListener(

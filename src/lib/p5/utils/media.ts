@@ -1,5 +1,5 @@
 import type p5 from "p5";
-import { drawingConfig } from "../../stores/drawingConfig";
+import { drawingConfig, setLoading } from "../../stores/drawingConfig";
 import { toastStore } from "../../stores/toastStore";
 import { extractDominantColors } from "./colorExtraction";
 // Import type extensions for p5.MediaElement
@@ -21,6 +21,7 @@ function downsampleImage(img: p5.Image): void {
  * Load an image with automatic downsampling
  */
 export function loadAndSetImage(p: p5, path: string, onSuccess: () => void): void {
+    setLoading(true);
     p.loadImage(
         path,
         (img: p5.Image) => {
@@ -31,10 +32,12 @@ export function loadAndSetImage(p: p5, path: string, onSuccess: () => void): voi
                 imageElement: img,
                 dominantColors,
                 isSelectiveColorEnabled: false,
+                isLoading: false,
             }));
             onSuccess();
         },
         () => {
+            setLoading(false);
             toastStore.error("Error loading image. Please use a valid PNG or JPG file.");
         }
     );
