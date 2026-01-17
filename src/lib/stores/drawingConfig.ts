@@ -14,6 +14,7 @@ export type AppMode =
 
 interface DrawingConfig {
     mode: AppMode;
+    isLoading: boolean; // True while loading image/video
     animationSpeed: number;
     dotSize: number;
     highlightSize: number;
@@ -30,6 +31,7 @@ interface DrawingConfig {
 
 const defaultConfig: DrawingConfig = {
     mode: "empty",
+    isLoading: false,
     animationSpeed: 5,
     dotSize: 10,
     highlightSize: 50,
@@ -69,4 +71,19 @@ export function togglePause() {
             : (s.mode.replace("-running", "-paused") as AppMode);
         return { ...s, mode: newMode };
     });
+}
+
+// Loading state - loadId prevents stale loads from clearing the spinner
+let currentLoadId = 0;
+
+export function startLoading(): number {
+    currentLoadId++;
+    drawingConfig.update((s) => ({ ...s, isLoading: true }));
+    return currentLoadId;
+}
+
+export function stopLoading(loadId: number) {
+    if (loadId === currentLoadId) {
+        drawingConfig.update((s) => ({ ...s, isLoading: false }));
+    }
 }

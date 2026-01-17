@@ -1,11 +1,12 @@
 import type p5 from "p5";
-import { drawingConfig } from "../../stores/drawingConfig";
+import { drawingConfig, startLoading, stopLoading } from "../../stores/drawingConfig";
 import { toastStore } from "../../stores/toastStore";
 import { extractDominantColors } from "./colorExtraction";
 // Import type extensions for p5.MediaElement
 import "./types";
 
 const MAX_IMAGE_DIMENSION = 2048;
+const LOAD_TIMEOUT_MS = 15000;
 
 /**
  * Downsample an image if it exceeds max dimension
@@ -21,9 +22,17 @@ function downsampleImage(img: p5.Image): void {
  * Load an image with automatic downsampling
  */
 export function loadAndSetImage(p: p5, path: string, onSuccess: () => void): void {
+    const loadId = startLoading();
+
+    const timeout = setTimeout(() => {
+        stopLoading(loadId);
+        toastStore.error("Image loading timed out. Please try again.");
+    }, LOAD_TIMEOUT_MS);
+
     p.loadImage(
         path,
         (img: p5.Image) => {
+            clearTimeout(timeout);
             downsampleImage(img);
             const dominantColors = extractDominantColors(img);
             drawingConfig.update((state) => ({
@@ -32,9 +41,12 @@ export function loadAndSetImage(p: p5, path: string, onSuccess: () => void): voi
                 dominantColors,
                 isSelectiveColorEnabled: false,
             }));
+            stopLoading(loadId);
             onSuccess();
         },
         () => {
+            clearTimeout(timeout);
+            stopLoading(loadId);
             toastStore.error("Error loading image. Please use a valid PNG or JPG file.");
         }
     );

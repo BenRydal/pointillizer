@@ -1,8 +1,18 @@
 import type p5 from "p5";
-import { drawingConfig } from "../../stores/drawingConfig";
+import { drawingConfig, startLoading, stopLoading } from "../../stores/drawingConfig";
+import { toastStore } from "../../stores/toastStore";
 import { extractDominantColors } from "../utils/colorExtraction";
 
+const LOAD_TIMEOUT_MS = 15000;
+
 export function createP5Video(p5: p5, videoSrc: string): p5.MediaElement {
+    const loadId = startLoading();
+
+    const timeout = setTimeout(() => {
+        stopLoading(loadId);
+        toastStore.error("Video loading timed out. Please try again.");
+    }, LOAD_TIMEOUT_MS);
+
     const p5Vid = p5.createVideo([videoSrc]);
     const videoElt = p5Vid.elt as HTMLVideoElement;
 
@@ -10,8 +20,27 @@ export function createP5Video(p5: p5, videoSrc: string): p5.MediaElement {
     p5Vid.hide();
     p5Vid.volume(0);
 
-    // When video is ready, seek to show first frame
-    videoElt.addEventListener("canplay", () => (videoElt.currentTime = 0.1), { once: true });
+    // When video is ready, seek to show first frame and clear loading state
+    videoElt.addEventListener(
+        "canplay",
+        () => {
+            clearTimeout(timeout);
+            stopLoading(loadId);
+            videoElt.currentTime = 0.1;
+        },
+        { once: true }
+    );
+
+    // Handle video load errors
+    videoElt.addEventListener(
+        "error",
+        () => {
+            clearTimeout(timeout);
+            stopLoading(loadId);
+            toastStore.error("Error loading video. Please use a valid video file.");
+        },
+        { once: true }
+    );
 
     // After seek completes, redraw and extract colors
     videoElt.addEventListener(

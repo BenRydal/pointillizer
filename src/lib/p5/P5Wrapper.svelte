@@ -248,4 +248,9 @@
     {#if videoHtmlElement && !$drawingConfig.isFrameView}
         <VideoControls videoElement={videoHtmlElement} />
     {/if}
+    {#if $drawingConfig.isLoading}
+        <div class="absolute inset-0 flex items-center justify-center bg-base-100/50">
+            <span class="loading loading-spinner loading-lg"></span>
+        </div>
+    {/if}
 </div>
