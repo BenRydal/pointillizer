@@ -1,8 +1,8 @@
 <script lang="ts">
     import P5Wrapper from "../lib/p5/P5Wrapper.svelte";
-    import Navbar from "$lib/components/nav/Navbar.svelte";
-    import { drawingConfig } from "$lib/stores/drawingConfig";
-    import { toastStore } from "$lib/stores/toastStore";
+    import Navbar from "#lib/components/nav/Navbar.svelte";
+    import { drawingConfig } from "#lib/stores/drawingConfig.ts";
+    import { toastStore } from "#lib/stores/toastStore.ts";
 
     const MAX_IMAGE_SIZE = 40 * 1024 * 1024; // 40MB
 

@@ -12,33 +12,40 @@
     "lint": "prettier --plugin-search-dir . --check . && eslint .",
     "format": "prettier --plugin-search-dir . --write ."
   },
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  },
   "devDependencies": {
-    "@iconify/json": "^2.2.299",
-    "@sveltejs/adapter-auto": "^3.0.0",
-    "@sveltejs/adapter-vercel": "^5.4.5",
-    "@sveltejs/kit": "^2.0.0",
-    "@sveltejs/vite-plugin-svelte": "^3.0.0",
-    "@types/p5": "^1.6.2",
-    "@typescript-eslint/eslint-plugin": "^7.0.0",
-    "@typescript-eslint/parser": "^7.0.0",
-    "autoprefixer": "^10.4.14",
-    "eslint": "^8.57.0",
-    "eslint-config-prettier": "^9.1.0",
-    "eslint-plugin-svelte": "^2.35.1",
-    "postcss": "^8.4.23",
-    "prettier": "^3.2.0",
-    "prettier-plugin-svelte": "^3.2.0",
-    "svelte": "^4.0.0",
-    "svelte-check": "^3.6.0",
-    "tailwindcss": "^3.3.2",
-    "tslib": "^2.6.2",
-    "typescript": "^5.3.0",
-    "unplugin-icons": "^22.0.0",
-    "vite": "^5.0.3"
+    "@iconify/json": "^2.2.575",
+    "@sveltejs/adapter-auto": "^10.0.0",
+    "@sveltejs/adapter-vercel": "^7.0.6",
+    "@sveltejs/kit": "^3.7.1",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "@types/p5": "^1.7.7",
+    "@typescript-eslint/eslint-plugin": "^8.79.0",
+    "@typescript-eslint/parser": "^8.79.0",
+    "autoprefixer": "^10.7.1",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.3.0",
+    "eslint-plugin-svelte": "^3.26.0",
+    "postcss": "^8.5.35",
+    "prettier": "^3.10.3",
+    "prettier-plugin-svelte": "^4.2.0",
+    "svelte": "^5.64.0",
+    "svelte-check": "^4.8.2",
+    "tailwindcss": "^3.4.19",
+    "tslib": "^2.9.1",
+    "typescript": "~6.0.3",
+    "unplugin-icons": "^24.0.1",
+    "vite": "^8.4.6"
   },
   "dependencies": {
-    "daisyui": "^4.12.10",
-    "p5": "^1.9.0",
+    "daisyui": "^4.12.24",
+    "p5": "^1.11.13",
     "p5-svelte": "^3.1.2"
+  },
+  "resolutions": {
+    "**/@mapbox/node-pre-gyp/tar": "^8.2.3",
+    "**/@vercel/nft/glob": "^15.0.20"
   }
 }

@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { toastStore } from "$lib/stores/toastStore";
+    import { toastStore } from "#lib/stores/toastStore.ts";
     import IconClose from "~icons/material-symbols/close";
     import IconError from "~icons/material-symbols/error-outline";
 </script>
