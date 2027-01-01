@@ -3,7 +3,7 @@
     import IconImage from "~icons/material-symbols/image";
     import IconVideoFile from "~icons/material-symbols/video-file";
     import IconClose from "~icons/material-symbols/close";
-    import { toastStore } from "$lib/stores/toastStore";
+    import { toastStore } from "#lib/stores/toastStore.ts";
 
     export let onFilesSelected: (files: File[]) => void;
 

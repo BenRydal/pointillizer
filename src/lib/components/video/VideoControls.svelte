@@ -4,7 +4,7 @@
     import IconPause from "~icons/material-symbols/pause";
     import IconVolumeOff from "~icons/material-symbols/volume-off";
     import IconVolumeUp from "~icons/material-symbols/volume-up";
-    import { drawingConfig, isVideoPointillizing, setMode } from "$lib/stores/drawingConfig";
+    import { drawingConfig, isVideoPointillizing, setMode } from "#lib/stores/drawingConfig.ts";
 
     export let videoElement: HTMLVideoElement;
 

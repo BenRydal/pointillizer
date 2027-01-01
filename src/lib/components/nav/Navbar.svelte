@@ -17,11 +17,11 @@
     import IconImageSearch from "~icons/material-symbols/image-search-outline";
 
     import { onMount, onDestroy } from "svelte";
-    import { drawingConfig, isPaused, isAnimating, togglePause } from "$lib/stores/drawingConfig";
-    import { timerState, formatTime } from "$lib/stores/timerStore";
-    import UploadModal from "$lib/components/upload/UploadModal.svelte";
-    import HelpModal from "$lib/components/nav/HelpModal.svelte";
-    import SettingsPanel from "$lib/components/nav/SettingsPanel.svelte";
+    import { drawingConfig, isPaused, isAnimating, togglePause } from "#lib/stores/drawingConfig.ts";
+    import { timerState, formatTime } from "#lib/stores/timerStore.ts";
+    import UploadModal from "#lib/components/upload/UploadModal.svelte";
+    import HelpModal from "#lib/components/nav/HelpModal.svelte";
+    import SettingsPanel from "#lib/components/nav/SettingsPanel.svelte";
 
     const ACTIVE_HIGHLIGHT = "bg-blue-200 text-blue-800 hover:bg-blue-300 focus:bg-blue-200 active:bg-blue-300";
 

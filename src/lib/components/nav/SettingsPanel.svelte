@@ -6,7 +6,7 @@
     import IconPlus from "~icons/material-symbols/add";
     import IconSlash from "~icons/material-symbols/line-weight";
 
-    import { drawingConfig, type ShapeType } from "$lib/stores/drawingConfig";
+    import { drawingConfig, type ShapeType } from "#lib/stores/drawingConfig.ts";
 
     const shapeOptions: { name: ShapeType; icon: typeof IconCircle }[] = [
         { name: "circle", icon: IconCircle },
